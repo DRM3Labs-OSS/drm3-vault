@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="740" viewBox="0 0 1200 740" role="img" aria-labelledby="title desc">
+  <title id="title">How @drm3/vault holds a secret</title>
+  <desc id="desc">Three columns. The store is a git repository of ciphertext and public data: vault.json, schema.json, one envelope per scope and environment, and sealed harvest bundles. This Mac holds its identity in the Keychain; vk opens envelopes in memory after a human unlock where one is needed. Values go only to a command started by vk run, to an AI agent's command within policy, or to a Cloudflare Worker. Another Mac joins with its own identity, and a recovery identity is a recipient on every envelope.</desc>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+      .h1 { font-size: 22px; font-weight: 700; }
+      .sub { font-size: 14px; fill: #57606a; }
+      .h { font-size: 16px; font-weight: 700; }
+      .b { font-size: 14px; font-weight: 600; }
+      .s { font-size: 12.5px; fill: #57606a; }
+      .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; font-weight: 600; }
+      .ms { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; fill: #1f2328; }
+      .lbl { font-size: 12px; font-weight: 600; }
+      .arrow { stroke: #57606a; stroke-width: 1.6; fill: none; }
+    </style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="1199" height="739" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="40" y="50" class="h1">How @drm3/vault holds a secret</text>
+  <text x="40" y="76" class="sub">A value is in the clear only in memory: inside vk, on a Mac that holds an identity, and in the one process vk hands it to.</text>
+
+  <!-- Column A: the store -->
+  <rect x="40" y="100" width="330" height="480" rx="6" fill="#f6f8fa" stroke="#8c959f"/>
+  <text x="60" y="130" class="h">Store</text>
+  <text x="60" y="150" class="s">a git repo of ciphertext and public data</text>
+
+  <rect x="60" y="165" width="290" height="82" rx="3" fill="#ffffff" stroke="#8c959f"/>
+  <text x="76" y="193" class="m">vault.json</text>
+  <text x="76" y="215" class="s">the public key of every recipient,</text>
+  <text x="76" y="233" class="s">and which scopes each may open</text>
+
+  <rect x="60" y="257" width="290" height="82" rx="3" fill="#ffffff" stroke="#8c959f"/>
+  <text x="76" y="285" class="m">schema.json</text>
+  <text x="76" y="307" class="s">names, purposes, caller and tier;</text>
+  <text x="76" y="325" class="s">no values; never trusted for policy</text>
+
+  <rect x="60" y="349" width="290" height="82" rx="3" fill="#ffffff" stroke="#8c959f"/>
+  <text x="76" y="377" class="m">scopes/&lt;scope&gt;/&lt;env&gt;.vk.json</text>
+  <text x="76" y="399" class="s">one sealed envelope per scope and env:</text>
+  <text x="76" y="417" class="s">values, policy and custody notes</text>
+
+  <rect x="60" y="441" width="290" height="82" rx="3" fill="#ffffff" stroke="#8c959f"/>
+  <text x="76" y="469" class="m">harvests/&lt;source&gt;/*.json</text>
+  <text x="76" y="491" class="s">sealed bundles from a Worker or from</text>
+  <text x="76" y="509" class="s">vk wallet new, waiting for vk recover</text>
+
+  <text x="60" y="550" class="s">Pushed to a private git remote. Nothing</text>
+  <text x="60" y="567" class="s">in it opens without a recipient's identity.</text>
+
+  <!-- Column B: this Mac -->
+  <rect x="435" y="100" width="330" height="480" rx="6" fill="#f6f8fa" stroke="#8c959f"/>
+  <text x="455" y="130" class="h">This Mac</text>
+  <text x="455" y="150" class="s">the only place a value is opened</text>
+
+  <rect x="455" y="165" width="290" height="82" rx="3" fill="#fff4e5" stroke="#b45309" stroke-width="1.5"/>
+  <text x="471" y="191" class="b">Keychain or Secret Service</text>
+  <text x="471" y="213" class="s">this Mac's X25519 identity (private)</text>
+  <text x="471" y="231" class="s">one slot, never a key file on disk</text>
+
+  <line x1="600" y1="247" x2="600" y2="281" class="arrow" marker-end="url(#ah)"/>
+  <text x="610" y="269" class="lbl">identity</text>
+
+  <rect x="455" y="283" width="290" height="120" rx="3" fill="#e8f0fe" stroke="#1a56db" stroke-width="1.5"/>
+  <text x="471" y="309" class="b">vk and vk ui (127.0.0.1 only)</text>
+  <text x="471" y="331" class="s">opens envelopes in memory</text>
+  <text x="471" y="349" class="s">applies each key's caller and tier</text>
+  <text x="471" y="367" class="s">seals each write to every recipient</text>
+  <text x="471" y="385" class="s">writes no value to disk</text>
+
+  <line x1="600" y1="437" x2="600" y2="405" class="arrow" marker-end="url(#ah)"/>
+  <text x="610" y="426" class="lbl">approves</text>
+
+  <rect x="455" y="437" width="290" height="60" rx="3" fill="#ffffff" stroke="#8c959f"/>
+  <text x="471" y="461" class="b">Human unlock: Touch ID or PAM</text>
+  <text x="471" y="482" class="s">refused when an agent is detected</text>
+
+  <rect x="455" y="507" width="290" height="58" rx="3" fill="#ffffff" stroke="#8c959f"/>
+  <text x="471" y="530" class="b">Serve log (mode 600)</text>
+  <text x="471" y="550" class="s">key names, program, folder; no values</text>
+
+  <!-- Store <-> vk -->
+  <line x1="453" y1="390" x2="352" y2="390" class="arrow" marker-start="url(#ah)" marker-end="url(#ah)"/>
+  <rect x="363" y="370" width="80" height="16" fill="#ffffff"/>
+  <text x="403" y="382" class="lbl" text-anchor="middle">read / write</text>
+
+  <!-- Column C: where values go -->
+  <rect x="830" y="100" width="330" height="480" rx="6" fill="#f6f8fa" stroke="#8c959f"/>
+  <text x="850" y="130" class="h">Where values go</text>
+  <text x="850" y="150" class="s">only what the key's policy allows</text>
+
+  <rect x="850" y="165" width="290" height="96" rx="3" fill="#e7f6ec" stroke="#15803d" stroke-width="1.5"/>
+  <text x="866" y="191" class="b">Your command</text>
+  <text x="866" y="212" class="ms">vk run app:prod --keys A,B -- cmd</text>
+  <text x="866" y="233" class="s">the values become env vars of that</text>
+  <text x="866" y="251" class="s">process only</text>
+
+  <rect x="850" y="277" width="290" height="96" rx="3" fill="#e7f6ec" stroke="#15803d" stroke-width="1.5"/>
+  <text x="866" y="303" class="b">An AI agent's command</text>
+  <text x="866" y="325" class="s">the same vk run, detected as an agent:</text>
+  <text x="866" y="343" class="s">agent-ok keys only, never a human,</text>
+  <text x="866" y="361" class="s">spend or root-crypto key</text>
+
+  <rect x="850" y="389" width="290" height="120" rx="3" fill="#ffffff" stroke="#8c959f"/>
+  <text x="866" y="415" class="b">A Cloudflare Worker</text>
+  <text x="866" y="437" class="s">vk push-cf sets the values as the</text>
+  <text x="866" y="455" class="s">Worker's secrets</text>
+  <text x="866" y="477" class="s">vk harvest-cf has the Worker seal its</text>
+  <text x="866" y="495" class="s">own secrets back to the vault</text>
+
+  <line x1="747" y1="315" x2="846" y2="213" class="arrow" marker-end="url(#ah)"/>
+  <line x1="747" y1="343" x2="846" y2="325" class="arrow" marker-end="url(#ah)"/>
+  <line x1="747" y1="371" x2="846" y2="449" class="arrow" marker-start="url(#ah)" marker-end="url(#ah)"/>
+  <rect x="752" y="400" width="88" height="16" fill="#ffffff"/>
+  <text x="796" y="412" class="lbl" text-anchor="middle">push / harvest</text>
+
+  <!-- Bottom row -->
+  <line x1="205" y1="610" x2="205" y2="583" class="arrow" marker-start="url(#ah)" marker-end="url(#ah)"/>
+  <text x="215" y="601" class="lbl">git pull / push</text>
+
+  <rect x="40" y="612" width="330" height="106" rx="6" fill="#ffffff" stroke="#8c959f"/>
+  <text x="60" y="640" class="b">Another Mac</text>
+  <text x="60" y="662" class="s">its own identity in its own Keychain;</text>
+  <text x="60" y="680" class="s">it joins with vk device add, then git pull.</text>
+  <text x="60" y="698" class="s">No private key moves between Macs.</text>
+
+  <rect x="435" y="612" width="330" height="106" rx="6" fill="#fff4e5" stroke="#b45309" stroke-width="1.5"/>
+  <text x="455" y="640" class="b">Recovery identity</text>
+  <text x="455" y="662" class="s">a second recipient on every envelope;</text>
+  <text x="455" y="680" class="s">vk init keeps it in a second Keychain slot.</text>
+  <text x="455" y="698" class="s">Every envelope has two recipients or more.</text>
+
+  <rect x="830" y="612" width="330" height="106" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="850" y="640" class="b">Key</text>
+  <rect x="850" y="652" width="16" height="16" rx="3" fill="#fff4e5" stroke="#b45309"/>
+  <text x="876" y="665" class="s">private key material</text>
+  <rect x="850" y="674" width="16" height="16" rx="3" fill="#e8f0fe" stroke="#1a56db"/>
+  <text x="876" y="687" class="s">where values are opened</text>
+  <rect x="850" y="696" width="16" height="16" rx="3" fill="#e7f6ec" stroke="#15803d"/>
+  <text x="876" y="709" class="s">where values are handed</text>
+  <rect x="1010" y="652" width="16" height="16" rx="3" fill="#ffffff" stroke="#8c959f"/>
+  <text x="1036" y="665" class="s">ciphertext or</text>
+  <text x="1036" y="681" class="s">public data</text>
+</svg>

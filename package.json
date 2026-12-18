@@ -1,0 +1,46 @@
+{
+  "name": "@drm3/vault",
+  "version": "0.13.0",
+  "private": true,
+  "description": "Zero-server, zero-dependency hierarchical secret vault with X25519+AES-256-GCM envelopes, macOS/Windows/Linux keychain & biometric gating, AI-agent policy enforcement, and an ephemeral localhost Inspector UI.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "vk": "bin/vk.mjs"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DRM3Labs/drm3-vault.git"
+  },
+  "keywords": [
+    "secrets",
+    "vault",
+    "dotenv",
+    "encryption",
+    "x25519",
+    "touch-id",
+    "windows-hello",
+    "keychain",
+    "ai-agents",
+    "cloudflare-workers"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check:loc": "node scripts/check-loc.mjs",
+    "check:docs": "node scripts/check-docs.ts",
+    "check:surface": "node scripts/check-public-surface.ts",
+    "gate": "node scripts/check-loc.mjs && node scripts/check-docs.ts && node scripts/check-public-surface.ts && node --test && node scripts/seed-demo.mjs --verify",
+    "demo-seed": "node scripts/seed-demo.mjs",
+    "demo-ui": "node scripts/seed-demo.mjs && node bin/vk.mjs ui --store fixtures/demo-store --identity fixtures/demo-store/.keys/owner.key",
+    "export:clean": "node scripts/export-clean.ts"
+  }
+}

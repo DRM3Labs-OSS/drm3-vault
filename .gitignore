@@ -1,0 +1,8 @@
+# Demo & test keys (synthetic only)
+.keys/
+fixtures/demo-store/
+*.key
+.DS_Store
+node_modules/
+.env*
+.dev.vars*

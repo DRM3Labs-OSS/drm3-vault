@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+  <title id="title">One envelope: scopes/&lt;scope&gt;/&lt;env&gt;.vk.json</title>
+  <desc id="desc">The payload, in memory only, is sealed with AES-256-GCM under a fresh 32-byte data key, with the format, scope and env as additional authenticated data. The data key is wrapped once per recipient: a new ephemeral X25519 key pair, a shared secret with the recipient's public key, HKDF-SHA256 to a wrap key, and AES-256-GCM over the data key with the same additional data. The file holds the format, scope and env, the sealed payload, and one stanza per recipient.</desc>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #1f2328; }
+      .h1 { font-size: 22px; font-weight: 700; }
+      .sub { font-size: 14px; fill: #57606a; }
+      .h { font-size: 16px; font-weight: 700; }
+      .b { font-size: 14px; font-weight: 600; }
+      .s { font-size: 12.5px; fill: #57606a; }
+      .st { font-size: 12px; fill: #1f2328; }
+      .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; fill: #1f2328; }
+      .mb { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; font-weight: 600; }
+      .arrow { stroke: #57606a; stroke-width: 1.6; fill: none; }
+    </style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="1199" height="649" rx="6" fill="#ffffff" stroke="#d0d7de"/>
+  <text x="40" y="50" class="h1">One envelope: scopes/&lt;scope&gt;/&lt;env&gt;.vk.json</text>
+  <text x="40" y="76" class="sub">A fresh data key seals the payload, and each recipient gets that key wrapped to its own public key. The scope and env are bound into every seal.</text>
+
+  <!-- Left: payload and DEK -->
+  <rect x="40" y="110" width="340" height="230" rx="6" fill="#e8f0fe" stroke="#1a56db" stroke-width="1.5"/>
+  <text x="60" y="138" class="b">Payload</text>
+  <text x="60" y="158" class="s">plaintext, only ever in memory</text>
+  <text x="60" y="190" class="m">{ "scope_note": "…",</text>
+  <text x="75" y="209" class="m">"keys": {</text>
+  <text x="90" y="228" class="m">"API_TOKEN": {</text>
+  <text x="105" y="247" class="m">"value": "…",</text>
+  <text x="105" y="266" class="m">"caller": "agent-ok",</text>
+  <text x="105" y="285" class="m">"tier": "write",</text>
+  <text x="105" y="304" class="m">"desc": "…", "note": "…",</text>
+  <text x="105" y="323" class="m">"history": [ … ] } } }</text>
+
+  <rect x="40" y="360" width="340" height="86" rx="6" fill="#fff4e5" stroke="#b45309" stroke-width="1.5"/>
+  <text x="60" y="386" class="b">Data key (DEK)</text>
+  <text x="60" y="408" class="s">32 random bytes, new on every write,</text>
+  <text x="60" y="426" class="s">zeroed as soon as the file is sealed</text>
+
+  <!-- Middle: the two operations -->
+  <rect x="410" y="235" width="260" height="100" rx="3" fill="#ffffff" stroke="#1a56db" stroke-width="1.5"/>
+  <text x="426" y="261" class="b">Seal the payload</text>
+  <text x="426" y="283" class="st">AES-256-GCM with the DEK,</text>
+  <text x="426" y="301" class="st">a new 96-bit nonce,</text>
+  <text x="426" y="319" class="st">AAD = {format, scope, env}</text>
+
+  <rect x="410" y="350" width="260" height="164" rx="3" fill="#ffffff" stroke="#1a56db" stroke-width="1.5"/>
+  <text x="426" y="376" class="b">Wrap the DEK, per recipient</text>
+  <text x="426" y="398" class="st">1. new ephemeral X25519 key pair</text>
+  <text x="426" y="417" class="st">2. shared = X25519(eph, recipient)</text>
+  <text x="426" y="436" class="st">3. wrap key = HKDF-SHA256(shared,</text>
+  <text x="446" y="455" class="st">salt eph, info wrap/v1:&lt;id&gt;)</text>
+  <text x="426" y="474" class="st">4. mk = AES-256-GCM(wrap key, DEK)</text>
+  <text x="426" y="497" class="st">same AAD = {format, scope, env}</text>
+
+  <line x1="380" y1="285" x2="406" y2="285" class="arrow" marker-end="url(#ah)"/>
+  <line x1="380" y1="410" x2="406" y2="410" class="arrow" marker-end="url(#ah)"/>
+
+  <!-- Right: the file -->
+  <rect x="700" y="110" width="460" height="420" rx="6" fill="#f6f8fa" stroke="#8c959f"/>
+  <text x="720" y="138" class="b">The file, on disk and in git</text>
+  <text x="720" y="158" class="s">ciphertext and public values only</text>
+
+  <rect x="720" y="172" width="420" height="62" rx="3" fill="#ffffff" stroke="#8c959f"/>
+  <text x="736" y="197" class="m">"format": "drm3-vault-envelope/v1",</text>
+  <text x="736" y="218" class="m">"scope": "platform/ops", "env": "prod",</text>
+
+  <rect x="720" y="250" width="420" height="70" rx="3" fill="#ffffff" stroke="#8c959f"/>
+  <text x="736" y="276" class="m">"nonce", "ciphertext", "tag"</text>
+  <text x="736" y="300" class="s">the payload, sealed with the DEK</text>
+
+  <rect x="720" y="335" width="420" height="180" rx="3" fill="#ffffff" stroke="#8c959f"/>
+  <text x="736" y="360" class="mb">"recipients": [</text>
+  <rect x="740" y="372" width="380" height="40" rx="3" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="756" y="397" class="m">{ "id": "owner", eph, nonce, mk, tag }</text>
+  <rect x="740" y="420" width="380" height="40" rx="3" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="756" y="445" class="m">{ "id": "recovery", eph, nonce, mk, tag }</text>
+  <text x="740" y="490" class="s">one stanza per recipient: the owner, the recovery</text>
+  <text x="740" y="507" class="s">identity, and each Mac added with vk device add</text>
+
+  <line x1="670" y1="285" x2="716" y2="285" class="arrow" marker-end="url(#ah)"/>
+  <line x1="670" y1="425" x2="716" y2="425" class="arrow" marker-end="url(#ah)"/>
+
+  <!-- Bottom: opening -->
+  <text x="40" y="568" class="b">Opening it</text>
+  <text x="40" y="590" class="s">A reader finds the stanza with its own id, derives the same wrap key from its private key and eph, and unwraps the DEK.</text>
+  <text x="40" y="608" class="s">The AAD is rebuilt from the scope and env the reader asked for, so a file copied to another scope or env does not open.</text>
+  <text x="40" y="626" class="s">Adding a Mac adds one stanza and leaves the ciphertext alone. Removing one seals every file again under a new DEK.</text>
+</svg>
