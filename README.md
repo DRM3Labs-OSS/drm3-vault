@@ -6,7 +6,7 @@
 
 A zero-server, zero-dependency hierarchical secret vault built for multi-service repositories and AI-agent coding workflows on **macOS**, **Windows**, and **Linux**.
 
-[![CI](https://github.com/DRM3Labs/drm3-vault/actions/workflows/ci.yml/badge.svg)](https://github.com/DRM3Labs/drm3-vault/actions/workflows/ci.yml)
+[![CI](https://github.com/DRM3Labs-OSS/drm3-vault/actions/workflows/ci.yml/badge.svg)](https://github.com/DRM3Labs-OSS/drm3-vault/actions/workflows/ci.yml)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-10b981?style=flat-square)](#why-drm3vault)
 [![Node >=24](https://img.shields.io/badge/node-%3E%3D24-3b82f6?style=flat-square)](#quick-start)
 [![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux-6366f1?style=flat-square)](docs/product/platforms-and-setup.md)
@@ -96,7 +96,7 @@ flowchart LR
 
 ### 1. Try the synthetic demo right now (zero setup)
 ```bash
-git clone https://github.com/DRM3Labs/drm3-vault.git
+git clone https://github.com/DRM3Labs-OSS/drm3-vault.git
 cd drm3-vault
 npm run gate      # LOC cap, docs, public-surface check, 59 tests, demo verification
 npm run demo-ui   # opens the Inspector UI over synthetic demo keys
