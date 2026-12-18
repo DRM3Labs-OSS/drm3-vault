@@ -1,8 +1,4 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/product/img/drm3-vault-banner-dark.png" />
-  <source media="(prefers-color-scheme: light)" srcset="docs/product/img/drm3-vault-banner-light.png" />
-  <img alt="DRM3 Vault — Zero-server, zero-dependency encrypted secret vault" src="docs/product/img/drm3-vault-banner-light.png" width="100%" />
-</picture>
+![DRM3 Vault — Zero-server, zero-dependency encrypted secret vault](docs/product/img/drm3-vault-banner-light.png)
 
 # `@drm3/vault` (`vk`)
 
@@ -10,6 +6,7 @@
 
 A zero-server, zero-dependency hierarchical secret vault built for multi-service repositories and AI-agent coding workflows on **macOS**, **Windows**, and **Linux**.
 
+[![CI](https://github.com/DRM3Labs/drm3-vault/actions/workflows/ci.yml/badge.svg)](https://github.com/DRM3Labs/drm3-vault/actions/workflows/ci.yml)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-10b981?style=flat-square)](#why-drm3vault)
 [![Node >=24](https://img.shields.io/badge/node-%3E%3D24-3b82f6?style=flat-square)](#quick-start)
 [![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux-6366f1?style=flat-square)](docs/product/platforms-and-setup.md)
