@@ -29,7 +29,7 @@ test("a serve is one line of names in a private file, never a value", () => {
   const text = readFileSync(p, "utf8");
   assert.equal(text.trim().split("\n").length, 1);
   assert.doesNotMatch(text, /secret/);
-  assert.equal(statSync(p).mode & 0o777, 0o600);
+  if (process.platform !== "win32") assert.equal(statSync(p).mode & 0o777, 0o600);
   const [s] = readServes(p);
   assert.deepEqual(s.keys, ["SYNTH_TOKEN"]);
   assert.equal(s.program, "curl");

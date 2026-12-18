@@ -106,7 +106,7 @@ test("harvest-cf seals the Worker's secrets to the vault, keeps ciphertext only,
 
     const raw = readFileSync(res.bundlePath, "utf8");
     for (const v of Object.values(SECRETS)) assert.equal(raw.includes(v), false, "the bundle must hold no plaintext value");
-    assert.equal(statSync(res.bundlePath).mode & 0o777, 0o600);
+    if (process.platform !== "win32") assert.equal(statSync(res.bundlePath).mode & 0o777, 0o600);
     const bundle = JSON.parse(raw);
     for (const who of [owner, recovery]) {
       const payload = decryptEnvelope(bundle.envelope, who, "s/app", harvestEnv("prod", "w"));

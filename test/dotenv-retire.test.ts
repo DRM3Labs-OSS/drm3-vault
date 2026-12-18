@@ -83,7 +83,7 @@ test("retireDotenv imports all keys, verifies round-trip, unlinks .env, and expo
     assert.equal(exported.ok, true);
     assert.equal(exported.count, 4);
     assert.equal(existsSync(dotenvPath), true);
-    assert.equal(statSync(dotenvPath).mode & 0o777, 0o600);
+    if (process.platform !== "win32") assert.equal(statSync(dotenvPath).mode & 0o777, 0o600);
     assert.deepEqual(parseDotenv(readFileSync(dotenvPath, "utf8")), {
       API_TOKEN: "SYNTH_TOK_456",
       EMAIL_LIST: "a@example.com, b@example.com",

@@ -65,7 +65,8 @@ for (const rel of files) {
   for (const [what, re] of CREDENTIALS) if (re.test(text)) hits.push(`${rel}: ${what}`);
 }
 
-const pack = JSON.parse(execFileSync("npm", ["pack", "--dry-run", "--json"], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }));
+const npmBin = process.platform === "win32" ? "npm.cmd" : "npm";
+const pack = JSON.parse(execFileSync(npmBin, ["pack", "--dry-run", "--json"], { cwd: ROOT, encoding: "utf8", shell: process.platform === "win32", stdio: ["ignore", "pipe", "pipe"] }));
 const packed: Array<{ path: string }> = pack[0]?.files || [];
 for (const f of packed) if (!ALLOWED_PACK.test(f.path)) hits.push(`npm pack would ship ${f.path}`);
 
