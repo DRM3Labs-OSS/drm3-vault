@@ -105,7 +105,7 @@ test("localhost UI enforces Host header, session+CSRF, zero values in /api/tree,
       method: "POST",
       path: "/api/reveal",
       headers: { Host: `127.0.0.1:${srv.port}`, Cookie: cookie, "X-VK-CSRF": csrfToken, "Content-Type": "application/json" },
-      body: JSON.stringify({ role: "agent", scope: "commons", env: "prod", key: "CLOUDFLARE_API_TOKEN" }),
+      body: JSON.stringify({ role: "agent", scope: "platform", env: "prod", key: "CLOUDFLARE_API_TOKEN" }),
     });
     assert.equal(agentReveal.status, 403);
 
@@ -115,7 +115,7 @@ test("localhost UI enforces Host header, session+CSRF, zero values in /api/tree,
       method: "POST",
       path: "/api/reveal",
       headers: { Host: `127.0.0.1:${srv.port}`, Cookie: cookie, "X-VK-CSRF": csrfToken, "Content-Type": "application/json" },
-      body: JSON.stringify({ role: "owner", scope: "commons", env: "prod", key: "CLOUDFLARE_API_KEY" }),
+      body: JSON.stringify({ role: "owner", scope: "platform", env: "prod", key: "CLOUDFLARE_API_KEY" }),
     });
     assert.equal(ownerReveal.status, 200);
     assert.equal(JSON.parse(ownerReveal.text).value, "SYNTH_CF_GLOBAL_KEY_0001");
@@ -125,7 +125,7 @@ test("localhost UI enforces Host header, session+CSRF, zero values in /api/tree,
       method: "POST",
       path: "/api/set",
       headers: { Host: `127.0.0.1:${srv.port}`, Cookie: cookie, "X-VK-CSRF": csrfToken, "Content-Type": "application/json" },
-      body: JSON.stringify({ role: "contractor", scope: "commons/ingest/census", env: "local", key: "X", value: "Y" }),
+      body: JSON.stringify({ role: "contractor", scope: "platform/workers/weather", env: "local", key: "X", value: "Y" }),
     });
     assert.equal(contractorSet.status, 403);
 
@@ -143,7 +143,7 @@ test("localhost UI enforces Host header, session+CSRF, zero values in /api/tree,
       method: "POST",
       path: "/api/set",
       headers: { Host: `127.0.0.1:${srv.port}`, Cookie: cookie, "X-VK-CSRF": csrfToken, "Content-Type": "application/json" },
-      body: JSON.stringify({ role: "owner", scope: "commons", env: "prod", key: "CLOUDFLARE_API_TOKEN", value: "SYNTH_ROTATED_999" }),
+      body: JSON.stringify({ role: "owner", scope: "platform", env: "prod", key: "CLOUDFLARE_API_TOKEN", value: "SYNTH_ROTATED_999" }),
     });
     assert.equal(badShape.status, 400);
     assert.match(badShape.text, /shape_mismatch/);
@@ -153,7 +153,7 @@ test("localhost UI enforces Host header, session+CSRF, zero values in /api/tree,
       method: "POST",
       path: "/api/set",
       headers: { Host: `127.0.0.1:${srv.port}`, Cookie: cookie, "X-VK-CSRF": csrfToken, "Content-Type": "application/json" },
-      body: JSON.stringify({ role: "owner", scope: "commons", env: "prod", key: "CLOUDFLARE_API_TOKEN", value: "SYNTH_CF_DEPLOY_ROTATED_999" }),
+      body: JSON.stringify({ role: "owner", scope: "platform", env: "prod", key: "CLOUDFLARE_API_TOKEN", value: "SYNTH_CF_DEPLOY_ROTATED_999" }),
     });
     assert.equal(inlineSet.status, 200);
     assert.ok(JSON.parse(inlineSet.text).fingerprint);
@@ -163,7 +163,7 @@ test("localhost UI enforces Host header, session+CSRF, zero values in /api/tree,
       method: "POST",
       path: "/api/reveal",
       headers: { Host: `127.0.0.1:${srv.port}`, Cookie: cookie, "X-VK-CSRF": csrfToken, "Content-Type": "application/json" },
-      body: JSON.stringify({ role: "owner", scope: "commons", env: "prod", key: "CLOUDFLARE_API_TOKEN" }),
+      body: JSON.stringify({ role: "owner", scope: "platform", env: "prod", key: "CLOUDFLARE_API_TOKEN" }),
     });
     assert.equal(revRotated.status, 200);
     assert.equal(JSON.parse(revRotated.text).value, "SYNTH_CF_DEPLOY_ROTATED_999");
@@ -173,8 +173,8 @@ test("localhost UI enforces Host header, session+CSRF, zero values in /api/tree,
       path: "/api/tree?env=prod&role=owner",
       headers: { Host: `127.0.0.1:${srv.port}`, Cookie: cookie, "X-VK-CSRF": csrfToken },
     });
-    const commonsNode = JSON.parse(treeAfter.text).nodes.find((n) => n.scope === "commons");
-    const cfTok = commonsNode.keys.find((k) => k.name === "CLOUDFLARE_API_TOKEN");
+    const platformNode = JSON.parse(treeAfter.text).nodes.find((n) => n.scope === "platform");
+    const cfTok = platformNode.keys.find((k) => k.name === "CLOUDFLARE_API_TOKEN");
     assert.equal(cfTok.caller, "agent-ok");
     assert.equal(cfTok.tier, "deploy");
     assert.match(cfTok.desc, /Scoped Cloudflare/);

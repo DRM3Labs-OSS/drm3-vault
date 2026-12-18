@@ -41,14 +41,14 @@ function makeTempVault() {
     },
   });
 
-  writeScopeMeta(dir, "commons/ingest/rss-ingest", "RSS worker");
-  writeScopeEnv(dir, "commons/ingest/rss-ingest", "prod", {
+  writeScopeMeta(dir, "commons/ingest/mailer", "Mailer worker");
+  writeScopeEnv(dir, "commons/ingest/mailer", "prod", {
     keys: {
       CF_TOKEN: normalizeKeyEntry({
-        value: "SYNTH_RSS_TOK",
+        value: "SYNTH_MAILER_TOK",
         caller: "agent-ok",
         tier: "deploy",
-        override_note: "Isolated deploy token for rss-ingest",
+        override_note: "Isolated deploy token for mailer",
       }),
     },
   });
@@ -67,19 +67,19 @@ function makeTempVault() {
 test("inheritance, child override desc inheritance, and enterprise isolation", () => {
   const { dir, owner } = makeTempVault();
   try {
-    const rss = resolveScope({ storeDir: dir, scope: "commons/ingest/rss-ingest", env: "prod", identity: owner, caller: "human" });
+    const rss = resolveScope({ storeDir: dir, scope: "commons/ingest/mailer", env: "prod", identity: owner, caller: "human" });
     const cfTok = rss.keys.find((k) => k.name === "CF_TOKEN");
-    assert.equal(cfTok.value, "SYNTH_RSS_TOK");
+    assert.equal(cfTok.value, "SYNTH_MAILER_TOK");
     assert.equal(cfTok.desc, "Root CF token");
     assert.equal(cfTok.origin.type, "override");
     assert.equal(cfTok.origin.overridesScope, "commons");
-    assert.equal(cfTok.override_note, "Isolated deploy token for rss-ingest");
+    assert.equal(cfTok.override_note, "Isolated deploy token for mailer");
 
     const sp = resolveScope({ storeDir: dir, scope: "enterprise/partner-a", env: "prod", identity: owner, caller: "human" });
     assert.deepEqual(sp.keys.map((k) => k.name), ["PARTNER_KEY"]);
 
     const usage = whereUsed({ storeDir: dir, env: "prod", identity: owner });
-    assert.equal(usage.CF_TOKEN.some((u) => u.scope === "commons/ingest/rss-ingest" && u.relation === "override"), true);
+    assert.equal(usage.CF_TOKEN.some((u) => u.scope === "commons/ingest/mailer" && u.relation === "override"), true);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -112,11 +112,11 @@ test("agent caller withholds spend and root-crypto keys even if schema.json is t
 test("contractor only decrypts commons/ingest:local and fails on prod", () => {
   const { dir, contractor } = makeTempVault();
   try {
-    const okLocal = resolveScope({ storeDir: dir, scope: "commons/ingest/rss-ingest", env: "local", identity: contractor, caller: "human" });
+    const okLocal = resolveScope({ storeDir: dir, scope: "commons/ingest/mailer", env: "local", identity: contractor, caller: "human" });
     assert.equal(okLocal.targetLocked, false);
     assert.deepEqual(okLocal.keys.map((k) => k.name), ["ENGINE_KEY"]);
 
-    const deniedProd = resolveScope({ storeDir: dir, scope: "commons/ingest/rss-ingest", env: "prod", identity: contractor, caller: "human" });
+    const deniedProd = resolveScope({ storeDir: dir, scope: "commons/ingest/mailer", env: "prod", identity: contractor, caller: "human" });
     assert.equal(deniedProd.targetLocked, true);
     assert.equal(deniedProd.keys.length, 0);
     assert.ok(deniedProd.withheld.some((w) => w.name === "CF_TOKEN" && w.reason === "encrypted_above_subtree"));

@@ -15,7 +15,7 @@ export function seedDemoStore(storeDir = STORE) {
   rmSync(storeDir, { recursive: true, force: true });
   const owner = generateIdentity("owner");
   const recovery = generateIdentity("recovery");
-  const contractor = generateIdentity("contractor-ingest");
+  const contractor = generateIdentity("contractor-workers");
 
   writeVaultMeta(storeDir, {
     format: "drm3-vault-store/v1",
@@ -25,7 +25,7 @@ export function seedDemoStore(storeDir = STORE) {
     recipients: [
       { id: owner.id, label: "Owner (Touch ID)", role: "owner", pub: owner.pub, rules: [{ prefix: "*", envs: ["*"] }] },
       { id: recovery.id, label: "Offline Recovery", role: "recovery", pub: recovery.pub, rules: [{ prefix: "*", envs: ["*"] }] },
-      { id: contractor.id, label: "Ingest Contractor", role: "contractor", pub: contractor.pub, rules: [{ prefix: "commons/ingest", envs: ["local"] }] },
+      { id: contractor.id, label: "Workers Contractor", role: "contractor", pub: contractor.pub, rules: [{ prefix: "platform/workers", envs: ["local"] }] },
     ],
   });
 
@@ -38,9 +38,9 @@ export function seedDemoStore(storeDir = STORE) {
   const soonIso = new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
   const k = (val, extra) => normalizeKeyEntry({ value: val, ...extra });
 
-  writeScopeMeta(storeDir, "commons", "Platform commons root (shared across core, ingest, ops)");
-  writeScopeEnv(storeDir, "commons", "prod", {
-    scope_note: "Root commons prod boundary. Enterprise/partner scopes must NEVER inherit from here.",
+  writeScopeMeta(storeDir, "platform", "Acme platform root (shared across app & workers)");
+  writeScopeEnv(storeDir, "platform", "prod", {
+    scope_note: "Root platform prod boundary. Isolated client scopes must NEVER inherit from here.",
     keys: {
       CLOUDFLARE_API_KEY: k("SYNTH_CF_GLOBAL_KEY_0001", {
         desc: "Global Cloudflare account key (Registrar + billing).",
@@ -49,11 +49,11 @@ export function seedDemoStore(storeDir = STORE) {
         tier: "spend",
         egress: ["api.cloudflare.com"],
         owner: "Acme Cloud Account (ops@acme.example)",
-        origin_source: "Synthesized demo seed (commons root)",
+        origin_source: "Synthesized demo seed (platform root)",
         note: "Never serve to agents; human Touch ID only.",
         issuer: "CF Dashboard -> My Profile -> API Tokens",
       }),
-      CLOUDFLARE_API_TOKEN: k("SYNTH_CF_DEPLOY_TOKEN_COMMONS", {
+      CLOUDFLARE_API_TOKEN: k("SYNTH_CF_DEPLOY_TOKEN_PLATFORM", {
         desc: "Scoped Cloudflare Workers/D1/R2 deploy token.",
         shape: "^SYNTH_CF_DEPLOY_",
         caller: "agent-ok",
@@ -63,17 +63,10 @@ export function seedDemoStore(storeDir = STORE) {
         issuer: "CF Dashboard -> Account API Tokens",
         expires_at: soonIso,
       }),
-      PROVENANCE_SIGNING_MNEMONIC: k("SYNTH_MNEMONIC_COMMONS_ROOT", {
-        desc: "BIP39 root signing seed for artifact signatures.",
-        caller: "human",
-        tier: "root-crypto",
-        note: "Human ceremony key only.",
-        issuer: "Offline ceremony ledger",
-      }),
     },
   });
-  writeScopeEnv(storeDir, "commons", "local", {
-    scope_note: "Local commons root defaults (non-prod).",
+  writeScopeEnv(storeDir, "platform", "local", {
+    scope_note: "Local platform root defaults (non-prod).",
     keys: {
       CLOUDFLARE_API_TOKEN: k("SYNTH_CF_LOCAL_DEV_TOKEN", {
         desc: "Scoped Cloudflare Workers/D1/R2 deploy token.",
@@ -84,10 +77,10 @@ export function seedDemoStore(storeDir = STORE) {
     },
   });
 
-  writeScopeMeta(storeDir, "commons/core", "Core platform services (auth, billing, warehouse)");
-  writeScopeMeta(storeDir, "commons/core/billing", "Billing & payouts service");
-  writeScopeEnv(storeDir, "commons/core/billing", "prod", {
-    scope_note: "Money engine; Stripe payouts live here.",
+  writeScopeMeta(storeDir, "platform/app", "Core web & API services");
+  writeScopeMeta(storeDir, "platform/app/billing", "Billing & payouts service");
+  writeScopeEnv(storeDir, "platform/app/billing", "prod", {
+    scope_note: "Checkout & payouts; Stripe live keys stay human-only.",
     keys: {
       STRIPE_SECRET_KEY: k("SYNTH_STRIPE_LIVE_KEY_0001", {
         desc: "Stripe live secret key for checkout & payouts.",
@@ -97,11 +90,11 @@ export function seedDemoStore(storeDir = STORE) {
         egress: ["api.stripe.com"],
         owner: "Acme Inc. Stripe Live",
         origin_source: "Synthesized demo seed (billing prod)",
-        note: "Human Touch ID required for any command touching Stripe.",
+        note: "Human biometric gate required for any command touching Stripe.",
         issuer: "Stripe Dashboard -> Developers -> API keys",
       }),
-      BILLING_OPERATOR_KEY: k("SYNTH_BILLING_OP_0001", {
-        desc: "Internal operator key for billing diagnostics.",
+      BILLING_READ_KEY: k("SYNTH_BILLING_READ_0001", {
+        desc: "Read-only key for billing diagnostics.",
         caller: "agent-ok",
         tier: "read",
         egress: ["billing.acme.example"],
@@ -109,26 +102,41 @@ export function seedDemoStore(storeDir = STORE) {
     },
   });
 
-  writeScopeMeta(storeDir, "commons/ingest", "Ingest & feed processing services");
-  writeScopeEnv(storeDir, "commons/ingest", "prod", {
-    scope_note: "Service binding caller key shared across ingest workers.",
+  writeScopeMeta(storeDir, "platform/app/releases", "Release artifact signing (leaf scope only)");
+  writeScopeEnv(storeDir, "platform/app/releases", "prod", {
+    scope_note: "Isolated leaf scope for release signing; never inherited by other services.",
     keys: {
-      ENGINE_CALLER_KEY: k("SYNTH_ENGINE_CALLER_PROD", {
-        desc: "Shared X-Engine-Key for worker-to-worker feed ingestion.",
+      RELEASE_SIGNING_KEY: k("SYNTH_RELEASE_SIGN_KEY_0001", {
+        desc: "Ed25519 release signing key scoped to artifact publishing only.",
+        caller: "human",
+        tier: "root-crypto",
+        owner: "Release Engineering (rel@acme.example)",
+        note: "Leaf-scoped human-only signing key; never shared across services.",
+        issuer: "Hardware security module",
+      }),
+    },
+  });
+
+  writeScopeMeta(storeDir, "platform/workers", "Background worker services");
+  writeScopeEnv(storeDir, "platform/workers", "prod", {
+    scope_note: "Shared internal queue auth for background workers.",
+    keys: {
+      QUEUE_CALLER_TOKEN: k("SYNTH_QUEUE_CALLER_PROD", {
+        desc: "Shared auth token for worker-to-worker queue dispatch.",
         caller: "agent-ok",
         tier: "write",
-        egress: ["feeds.acme.example"],
+        egress: ["queue.acme.example"],
         pushed: {
-          "cf:rss-ingest": { hmac: valueFingerprint("ENGINE_CALLER_KEY", "SYNTH_ENGINE_CALLER_PROD"), at: "2026-12-08T18:00:00Z" },
+          "cf:mailer-worker": { hmac: valueFingerprint("QUEUE_CALLER_TOKEN", "SYNTH_QUEUE_CALLER_PROD"), at: "2026-12-08T18:00:00Z" },
         },
       }),
     },
   });
-  writeScopeEnv(storeDir, "commons/ingest", "local", {
-    scope_note: "Local ingest subtree shared with ingest contractors.",
+  writeScopeEnv(storeDir, "platform/workers", "local", {
+    scope_note: "Local workers subtree shared with contractors.",
     keys: {
-      ENGINE_CALLER_KEY: k("SYNTH_ENGINE_CALLER_LOCAL_DEV", {
-        desc: "Shared X-Engine-Key for local wrangler dev.",
+      QUEUE_CALLER_TOKEN: k("SYNTH_QUEUE_CALLER_LOCAL_DEV", {
+        desc: "Shared auth token for local worker dev.",
         caller: "agent-ok",
         tier: "write",
         note: "Safe synthetic local test key for contractors.",
@@ -136,63 +144,62 @@ export function seedDemoStore(storeDir = STORE) {
     },
   });
 
-  writeScopeMeta(storeDir, "commons/ingest/rss-ingest", "Feed ingest worker");
-  writeScopeEnv(storeDir, "commons/ingest/rss-ingest", "prod", {
-    scope_note: "Isolated deploy token for feed ingest cutover.",
+  writeScopeMeta(storeDir, "platform/workers/mailer", "Transactional email worker");
+  writeScopeEnv(storeDir, "platform/workers/mailer", "prod", {
+    scope_note: "Dedicated deploy token & SMTP key for transactional mail.",
     keys: {
-      CLOUDFLARE_API_TOKEN: k("SYNTH_CF_DEPLOY_RSS_DEDICATED", {
+      CLOUDFLARE_API_TOKEN: k("SYNTH_CF_DEPLOY_MAILER_DEDICATED", {
         caller: "agent-ok",
         tier: "deploy",
         egress: ["api.cloudflare.com"],
-        override_note: "Dedicated token isolated for rss-ingest deploys; drop override after token audit.",
+        override_note: "Dedicated token isolated for mailer-worker deploys.",
       }),
-      WAREHOUSE_INGEST_KEY: k("SYNTH_KEY_INGEST_RSS_3000RPM", {
-        desc: "Analytics append key for raw_feeds.* tables (3,000 rpm).",
+      SMTP_API_KEY: k("SYNTH_SMTP_KEY_MAILER_001", {
+        desc: "Transactional email API key (drifted to demo drift detection).",
         caller: "agent-ok",
         tier: "write",
-        egress: ["warehouse.acme.example"],
-        note: "Must stay >= 3,000 rpm; pushed hash intentionally drifted to demo drift detection.",
+        egress: ["smtp.acme.example"],
+        note: "Pushed hash intentionally drifted to demo drift detection.",
         pushed: {
-          "cf:rss-ingest": { hmac: "deadbeef00001111", at: "2026-12-07T20:00:00Z" },
+          "cf:mailer-worker": { hmac: "deadbeef00001111", at: "2026-12-07T20:00:00Z" },
         },
       }),
     },
   });
 
-  writeScopeMeta(storeDir, "commons/ingest/census", "Public census data collector");
-  writeScopeEnv(storeDir, "commons/ingest/census", "local", {
+  writeScopeMeta(storeDir, "platform/workers/weather", "Public weather data fetcher");
+  writeScopeEnv(storeDir, "platform/workers/weather", "local", {
     keys: {
-      CENSUS_API_KEY: k("SYNTH_CENSUS_LOCAL_KEY", {
-        desc: "Census API key for local fetcher verification.",
+      WEATHER_API_KEY: k("SYNTH_WEATHER_LOCAL_KEY", {
+        desc: "Weather API key for local fetcher tests.",
         caller: "agent-ok",
         tier: "read",
-        egress: ["api.census.gov"],
-        note: "Canary key for Rung 1/2 local testing.",
+        egress: ["api.weather.example"],
       }),
     },
   });
-  writeScopeEnv(storeDir, "commons/ingest/census", "prod", {
+  writeScopeEnv(storeDir, "platform/workers/weather", "prod", {
     keys: {
-      CENSUS_API_KEY: k("SYNTH_CENSUS_PROD_KEY", {
-        desc: "Census API key for production hourly/daily fetches.",
+      WEATHER_API_KEY: k("SYNTH_WEATHER_PROD_KEY", {
+        desc: "Weather API key for scheduled hourly fetches.",
         caller: "agent-ok",
         tier: "read",
-        egress: ["api.census.gov"],
+        egress: ["api.weather.example"],
       }),
     },
   });
 
-  writeScopeMeta(storeDir, "enterprise", "Isolated enterprise trust domain (never inherits commons)");
-  writeScopeMeta(storeDir, "enterprise/partner-a", "Partner-A isolated tenant rail");
-  writeScopeEnv(storeDir, "enterprise/partner-a", "prod", {
-    scope_note: "Separate Cloudflare & cloud project per partner contract.",
+  writeScopeMeta(storeDir, "tenant", "Isolated tenant trust domain (never inherits platform)");
+  writeScopeMeta(storeDir, "tenant/client-a", "Client-A dedicated tenant rail");
+  writeScopeEnv(storeDir, "tenant/client-a", "prod", {
+    scope_note: "Separate Cloudflare & cloud project per client contract.",
     keys: {
-      PARTNER_CF_API_TOKEN: k("SYNTH_PARTNER_CF_TOKEN_0001", {
-        desc: "Partner-A Cloudflare Workers/D1 token (isolated from commons).",
+      CLIENT_CF_API_TOKEN: k("SYNTH_CLIENT_CF_TOKEN_0001", {
+        desc: "Client-A Cloudflare Workers/D1 token (isolated from platform).",
         caller: "human",
         tier: "deploy",
         egress: ["api.cloudflare.com"],
-        note: "Partner agreement boundary — never merge into commons.",
+        note: "Client boundary — never merge into platform.",
       }),
     },
   });
