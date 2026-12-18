@@ -11,7 +11,7 @@ import {
   readVaultMeta,
   validateKeyEntry,
   buildSchemaProjection,
-} from "./store.mjs";
+} from "./store.ts";
 
 export function ancestorChain(scope) {
   assertValidScope(scope);
@@ -69,7 +69,7 @@ export function resolveScope({
     const p = envFilePath(storeDir, anc, env);
     if (!existsSync(p)) continue;
 
-    let payload;
+    let payload: { scope_note?: string; keys?: Record<string, Record<string, unknown>> } | null = null;
     try {
       payload = readScopeEnv(storeDir, anc, env, identity);
     } catch (err) {

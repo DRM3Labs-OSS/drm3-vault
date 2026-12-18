@@ -12,7 +12,7 @@ import { generateIdentity } from "../lib/crypto.ts";
 import { harvestEnv, HARVEST_FORMAT, sealEnvelopeWeb } from "../lib/harvest-core.ts";
 import { BUNDLE_FORMAT } from "../lib/harvest.ts";
 import { collectBundles, recoverBatch, unlockReason } from "../lib/recover-batch.ts";
-import { normalizeKeyEntry, readScopeEnv, writeSchemaProjection, writeScopeEnv, writeVaultMeta } from "../lib/store.mjs";
+import { normalizeKeyEntry, readScopeEnv, writeSchemaProjection, writeScopeEnv, writeVaultMeta } from "../lib/store.ts";
 
 const VK = new URL("../bin/vk.mjs", import.meta.url).pathname;
 const NO_NET = "data:text/javascript,globalThis.fetch=()=>{throw new Error('network_used')}";
@@ -55,7 +55,7 @@ test("one unlock prompt covers a run of several bundles, and names the Workers",
   ];
   let asked = 0;
   let reason = "";
-  recoverGate({ synthetic: false }, bundles, {}, (r: string) => ((asked++, (reason = r)), { ok: true }));
+  recoverGate({ synthetic: false }, bundles, {}, (r: string) => { asked++; reason = r; return { ok: true }; });
   assert.equal(asked, 1);
   assert.equal(reason, "take in 98 secrets from 5 Workers (app-big, hub, a, b and 1 more) into the vault");
   assert.equal(unlockReason([bundles[1]]), "take in 34 secrets from the hub Worker into c/hub:prod");

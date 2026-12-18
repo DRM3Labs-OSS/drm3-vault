@@ -9,7 +9,7 @@ import test from "node:test";
 import { decryptEnvelope, generateIdentity } from "../lib/crypto.ts";
 import { harvestEnv, TOKEN_HEADER } from "../lib/harvest-core.ts";
 import { harvestWorker } from "../lib/harvest.ts";
-import { writeVaultMeta } from "../lib/store.mjs";
+import { writeVaultMeta } from "../lib/store.ts";
 
 const SECRETS = { SYNTH_ALPHA: "SYNTH_alpha_value_1", SYNTH_BETA: "SYNTH_beta_value_2" };
 

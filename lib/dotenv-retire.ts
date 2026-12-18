@@ -2,8 +2,8 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { valueFingerprint } from "./crypto.ts";
-import { cleanDotenvLabel, parseDotenv } from "./dotenv.mjs";
-import { resolveScope } from "./resolve.mjs";
+import { cleanDotenvLabel, parseDotenv } from "./dotenv.ts";
+import { resolveScope } from "./resolve.ts";
 import {
   envFilePath,
   normalizeKeyEntry,
@@ -12,7 +12,7 @@ import {
   writeSchemaProjection,
   writeScopeEnv,
   writeScopeMeta,
-} from "./store.mjs";
+} from "./store.ts";
 
 const MOVED_MARKER_RE = /^#\s*([A-Za-z_][A-Za-z0-9_]*)\s+moved to drm3-vault\b/gm;
 

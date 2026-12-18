@@ -6,10 +6,10 @@ import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { generateIdentity } from "../lib/crypto.ts";
-import { diffDotenv, importDotenv, moveDotenvKey, parseDotenv, restoreDotenvKey } from "../lib/dotenv.mjs";
-import { loadKeychainIdentity, setKeychainImpl, storeKeychainIdentity } from "../lib/keychain.mjs";
-import { resolveScope } from "../lib/resolve.mjs";
-import { writeSchemaProjection, writeScopeMeta, writeVaultMeta } from "../lib/store.mjs";
+import { diffDotenv, importDotenv, moveDotenvKey, parseDotenv, restoreDotenvKey } from "../lib/dotenv.ts";
+import { loadKeychainIdentity, setKeychainImpl, storeKeychainIdentity } from "../lib/keychain.ts";
+import { resolveScope } from "../lib/resolve.ts";
+import { writeSchemaProjection, writeScopeMeta, writeVaultMeta } from "../lib/store.ts";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const VK_BIN = join(REPO_ROOT, "bin", "vk.mjs");

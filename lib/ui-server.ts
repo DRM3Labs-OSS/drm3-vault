@@ -3,14 +3,14 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import { createServer } from "node:http";
 import { keyFacts, readServes } from "./audit.ts";
 import { valueFingerprint } from "./crypto.ts";
-import { resolveScope, whereUsed } from "./resolve.mjs";
-import { listScopes, normalizeKeyEntry, readScopeEnv, readScopeMeta, readVaultMeta, writeSchemaProjection, writeScopeEnv, writeScopeMeta } from "./store.mjs";
-import { UI_HTML } from "./ui-page.mjs";
-import { UI_CSS } from "./ui-styles.mjs";
+import { resolveScope, whereUsed } from "./resolve.ts";
+import { listScopes, normalizeKeyEntry, readScopeEnv, readScopeMeta, readVaultMeta, writeSchemaProjection, writeScopeEnv, writeScopeMeta } from "./store.ts";
+import { UI_HTML } from "./ui-page.ts";
+import { UI_CSS } from "./ui-styles.ts";
 import { UI_CARD_JS } from "./ui-card.ts";
-import { UI_KEYS_VIEW_JS } from "./ui-keys-view.mjs";
-import { UI_CLIENT_JS } from "./ui-client.mjs";
-import { UI_EDITOR_JS } from "./ui-editor.mjs";
+import { UI_KEYS_VIEW_JS } from "./ui-keys-view.ts";
+import { UI_CLIENT_JS } from "./ui-client.ts";
+import { UI_EDITOR_JS } from "./ui-editor.ts";
 
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'";
 function safeEq(a, b) {
@@ -33,7 +33,7 @@ function readJsonBody(req) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let size = 0;
-    req.on("data", (c) => ((size += c.length) > 256 * 1024 ? reject(new Error("body_too_large")) : chunks.push(c)));
+    req.on("data", (c) => { size += c.length; if (size > 256 * 1024) reject(new Error("body_too_large")); else chunks.push(c); });
     req.on("end", () => {
       try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString("utf8")) : {}); }
       catch { reject(new Error("invalid_json")); }

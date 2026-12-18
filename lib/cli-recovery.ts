@@ -1,7 +1,7 @@
 // Human-only offline recovery export (`vk recovery export`): prints the recovery identity once and removes it from Keychain.
-import { isAgentEnvironment, requireTouchId } from "./biometric.mjs";
-import { deleteKeychainIdentity, loadKeychainIdentity } from "./keychain.mjs";
-import { readVaultMeta } from "./store.mjs";
+import { isAgentEnvironment, requireTouchId } from "./biometric.ts";
+import { deleteKeychainIdentity, loadKeychainIdentity } from "./keychain.ts";
+import { readVaultMeta } from "./store.ts";
 
 export function exportRecoveryIdentity(
   storeDir: string,

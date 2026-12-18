@@ -4,11 +4,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { generateIdentity } from "../lib/crypto.ts";
-import { parseDotenv } from "../lib/dotenv.mjs";
-import { exportDotenv, retireDotenv } from "../lib/dotenv-retire.mjs";
-import { resolveScope } from "../lib/resolve.mjs";
-import { envFilePath, listScopes, normalizeKeyEntry, writeSchemaProjection, writeScopeEnv, writeScopeMeta, writeVaultMeta } from "../lib/store.mjs";
-import { unsetKey } from "../lib/dossier.mjs";
+import { parseDotenv } from "../lib/dotenv.ts";
+import { exportDotenv, retireDotenv } from "../lib/dotenv-retire.ts";
+import { resolveScope } from "../lib/resolve.ts";
+import { envFilePath, listScopes, normalizeKeyEntry, writeSchemaProjection, writeScopeEnv, writeScopeMeta, writeVaultMeta } from "../lib/store.ts";
+import { unsetKey } from "../lib/dossier.ts";
 
 function makeSyntheticStore(dir) {
   const storeDir = join(dir, "store");

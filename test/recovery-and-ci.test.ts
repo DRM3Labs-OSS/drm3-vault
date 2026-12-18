@@ -4,11 +4,11 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { generateIdentity } from "../lib/crypto.ts";
-import { setKeychainImpl } from "../lib/keychain.mjs";
-import { setBiometricImpl } from "../lib/biometric.mjs";
+import { setKeychainImpl } from "../lib/keychain.ts";
+import { setBiometricImpl } from "../lib/biometric.ts";
 import { exportRecoveryIdentity } from "../lib/cli-recovery.ts";
-import { resolveScope } from "../lib/resolve.mjs";
-import { normalizeKeyEntry, writeSchemaProjection, writeScopeEnv, writeVaultMeta } from "../lib/store.mjs";
+import { resolveScope } from "../lib/resolve.ts";
+import { normalizeKeyEntry, writeSchemaProjection, writeScopeEnv, writeVaultMeta } from "../lib/store.ts";
 
 test("V1: vk recovery export is human-only, requires unlock, exports once and removes recovery from Keychain", () => {
   const dir = mkdtempSync(join(tmpdir(), "vk-rec-"));

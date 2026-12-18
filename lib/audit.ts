@@ -1,7 +1,7 @@
 // The key page's facts for every key: what it is for, who issued it, who holds it, where it is deployed,
 // when the vault last served it and last rotated it, and what its record is missing. No value is read.
-// Owns: the rows and their gaps. Does not own: the records (dossier.mjs) or the serve log (key-uses.ts).
-import { inspectKey } from "./dossier.mjs";
+// Owns: the rows and their gaps. Does not own: the records (dossier.ts) or the serve log (key-uses.ts).
+import { inspectKey } from "./dossier.ts";
 import { lastServe, readServes, type LastServe, type Serve } from "./key-uses.ts";
 
 export { readServes };

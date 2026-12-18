@@ -9,8 +9,8 @@ import { generateIdentity } from "../lib/crypto.ts";
 import { keccak256 } from "../lib/keccak.ts";
 import { mergeHarvest, openBundle, readBundle } from "../lib/recover.ts";
 import { unlockReason } from "../lib/recover-batch.ts";
-import { resolveScope } from "../lib/resolve.mjs";
-import { normalizeKeyEntry, readScopeEnv, writeSchemaProjection, writeScopeEnv, writeVaultMeta } from "../lib/store.mjs";
+import { resolveScope } from "../lib/resolve.ts";
+import { normalizeKeyEntry, readScopeEnv, writeSchemaProjection, writeScopeEnv, writeVaultMeta } from "../lib/store.ts";
 import { addressFromPrivateKey, addressKeyName, newWallet, sealNewWallet, toChecksumAddress } from "../lib/wallet.ts";
 
 const hex = (b: Uint8Array) => Buffer.from(b).toString("hex");

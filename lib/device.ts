@@ -7,7 +7,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { addEnvelopeRecipient, decryptEnvelope, encryptEnvelope, generateIdentity, publicKeyFromEncoded } from "./crypto.ts";
 import { harvestEnv } from "./harvest-core.ts";
-import { readVaultMeta, writeVaultMeta } from "./store.mjs";
+import { readVaultMeta, writeVaultMeta } from "./store.ts";
 
 export const JOIN_PREFIX = "vkjoin1_";
 const ID_RE = /^device-[a-z0-9-]{1,40}$/;

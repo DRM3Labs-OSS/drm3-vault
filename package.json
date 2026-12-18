@@ -35,12 +35,13 @@
   },
   "scripts": {
     "test": "node --test",
-    "check:loc": "node scripts/check-loc.mjs",
+    "lint": "npx --yes @biomejs/biome@2.4.8 lint bin lib scripts test",
+    "check:loc": "node scripts/check-loc.ts",
     "check:docs": "node scripts/check-docs.ts",
     "check:surface": "node scripts/check-public-surface.ts",
-    "gate": "node scripts/check-loc.mjs && node scripts/check-docs.ts && node scripts/check-public-surface.ts && node --test && node scripts/seed-demo.mjs --verify",
-    "demo-seed": "node scripts/seed-demo.mjs",
-    "demo-ui": "node scripts/seed-demo.mjs && node bin/vk.mjs ui --store fixtures/demo-store --identity fixtures/demo-store/.keys/owner.key",
+    "gate": "node scripts/check-loc.ts && node scripts/check-docs.ts && node scripts/check-public-surface.ts && node --test && node scripts/seed-demo.ts --verify",
+    "demo-seed": "node scripts/seed-demo.ts",
+    "demo-ui": "node scripts/seed-demo.ts && node bin/vk.mjs ui --store fixtures/demo-store --identity fixtures/demo-store/.keys/owner.key",
     "export:clean": "node scripts/export-clean.ts"
   }
 }

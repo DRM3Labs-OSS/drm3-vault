@@ -4,8 +4,8 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { generateIdentity, valueFingerprint } from "../lib/crypto.ts";
-import { verifyStore } from "../lib/resolve.mjs";
-import { normalizeKeyEntry, writeSchemaProjection, writeScopeEnv, writeScopeMeta, writeVaultMeta } from "../lib/store.mjs";
+import { verifyStore } from "../lib/resolve.ts";
+import { normalizeKeyEntry, writeSchemaProjection, writeScopeEnv, writeScopeMeta, writeVaultMeta } from "../lib/store.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const STORE = join(ROOT, "fixtures", "demo-store");

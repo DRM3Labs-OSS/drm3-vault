@@ -1,6 +1,6 @@
 # Envelope Format, Scope Inheritance, and Contract vs. Custody
 
-> **Status: LIVE** - 2026-12-16 (item 8, the wallet bundle, v0.12.0; the one-page picture is [`overview.md`](overview.md)). 2026-12-14 (items 5 and 7, a second Mac, v0.10.0; item 6, the harvest bundle, v0.9.0). 2026-12-13. Describes `@drm3/vault` (`vk`) as implemented in `lib/crypto.ts`, `lib/store.mjs`, `lib/resolve.mjs`, `lib/dossier.mjs`, `lib/keychain.mjs`, `lib/device.ts`, and `lib/ui-server.ts`. The key page (`lib/audit.ts`, `lib/key-uses.ts`) is in the README.
+> **Status: LIVE** - 2026-12-16 (item 8, the wallet bundle, v0.12.0; the one-page picture is [`overview.md`](overview.md)). 2026-12-14 (items 5 and 7, a second Mac, v0.10.0; item 6, the harvest bundle, v0.9.0). 2026-12-13. Describes `@drm3/vault` (`vk`) as implemented in `lib/crypto.ts`, `lib/store.ts`, `lib/resolve.ts`, `lib/dossier.ts`, `lib/keychain.ts`, `lib/device.ts`, and `lib/ui-server.ts`. The key page (`lib/audit.ts`, `lib/key-uses.ts`) is in the README.
 
 ## 1. Cryptographic Envelope (`drm3-vault-envelope/v1`)
 

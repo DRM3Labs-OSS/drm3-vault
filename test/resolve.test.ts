@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { generateIdentity } from "../lib/crypto.ts";
-import { resolveScope, verifyStore, whereUsed } from "../lib/resolve.mjs";
-import { normalizeKeyEntry, writeSchemaProjection, writeScopeEnv, writeScopeMeta, writeVaultMeta } from "../lib/store.mjs";
+import { resolveScope, verifyStore, whereUsed } from "../lib/resolve.ts";
+import { normalizeKeyEntry, writeSchemaProjection, writeScopeEnv, writeScopeMeta, writeVaultMeta } from "../lib/store.ts";
 
 function makeTempVault() {
   const dir = mkdtempSync(join(tmpdir(), "vk-resolve-"));

@@ -11,8 +11,8 @@ import { NEVER_PUSH_TO_WORKER as TOOLING_KEYS } from "./cloudflare.ts";
 import { decryptEnvelope, valueFingerprint } from "./crypto.ts";
 import { HARVEST_FORMAT, harvestEnv } from "./harvest-core.ts";
 import { BUNDLE_FORMAT } from "./harvest.ts";
-import { resolveScope } from "./resolve.mjs";
-import { normalizeKeyEntry, readScopeEnv, writeSchemaProjection, writeScopeEnv } from "./store.mjs";
+import { resolveScope } from "./resolve.ts";
+import { normalizeKeyEntry, readScopeEnv, writeSchemaProjection, writeScopeEnv } from "./store.ts";
 
 export function readBundle(path: string) {
   const bundle = JSON.parse(readFileSync(path, "utf8"));

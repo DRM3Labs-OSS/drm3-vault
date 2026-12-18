@@ -1,7 +1,7 @@
 // Zero-leak key dossiers (`inspectKey`), in-place metadata updates (`updateKeyMeta`), rotation (`rotateKeyValue`), and `unsetKey`.
 import { unlinkSync } from "node:fs";
 import { valueFingerprint } from "./crypto.ts";
-import { resolveScope, whereUsed } from "./resolve.mjs";
+import { resolveScope, whereUsed } from "./resolve.ts";
 import {
   envFilePath,
   listScopes,
@@ -9,7 +9,7 @@ import {
   readScopeEnv,
   writeSchemaProjection,
   writeScopeEnv,
-} from "./store.mjs";
+} from "./store.ts";
 
 /**
  * Inspect full provenance, owner, issuer, policy, sync/expiry status, scope usage, and history

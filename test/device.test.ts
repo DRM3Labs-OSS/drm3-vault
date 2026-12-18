@@ -13,9 +13,9 @@ import { encryptEnvelope, generateIdentity } from "../lib/crypto.ts";
 import { addDevice, joinCode, listDevices, newDeviceIdentity, parseJoinCode, vaultFiles } from "../lib/device.ts";
 import { harvestEnv, HARVEST_FORMAT, sealEnvelopeWeb } from "../lib/harvest-core.ts";
 import { BUNDLE_FORMAT } from "../lib/harvest.ts";
-import { setKeychainImpl } from "../lib/keychain.mjs";
+import { setKeychainImpl } from "../lib/keychain.ts";
 import { openBundle } from "../lib/recover.ts";
-import { normalizeKeyEntry, readScopeEnv, readVaultMeta, recipientsFor, writeScopeEnv, writeVaultMeta } from "../lib/store.mjs";
+import { normalizeKeyEntry, readScopeEnv, readVaultMeta, recipientsFor, writeScopeEnv, writeVaultMeta } from "../lib/store.ts";
 
 const V = { SYNTH_A: "SYNTH_value_a", SYNTH_B: "SYNTH_value_b", SYNTH_W: "SYNTH_worker_value" };
 const k = (value: string) => normalizeKeyEntry({ value, caller: "agent-ok", tier: "read" });
@@ -90,7 +90,7 @@ test("init, add and remove are refused in an agent session on a real store; add 
     assert.throws(() => deviceAdd({ storeDir, code, identity: owner, env: agent, ask: () => ({ ok: true }) }), /human_only/);
     const s0 = snapshot(storeDir);
     let asked = "";
-    assert.throws(() => deviceAdd({ storeDir, code, identity: owner, env: {}, ask: (why: string) => ((asked = why), { ok: false, error: "cancelled" }) }), /touch_id_refused/);
+    assert.throws(() => deviceAdd({ storeDir, code, identity: owner, env: {}, ask: (why: string) => { asked = why; return { ok: false, error: "cancelled" }; } }), /touch_id_refused/);
     assert.match(asked, /add the Mac "New Mac" \([0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}\) to the vault and seal all 3 files to it/);
     assert.equal(snapshot(storeDir), s0, "a declined Touch ID writes nothing");
     const added = deviceAdd({ storeDir, code, identity: owner, env: {}, ask: () => ({ ok: true }) });

@@ -5,18 +5,18 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import vm from "node:vm";
-import { seedDemoStore } from "../scripts/seed-demo.mjs";
+import { seedDemoStore } from "../scripts/seed-demo.ts";
 import { startUiServer } from "../lib/ui-server.ts";
 import { UI_CARD_JS } from "../lib/ui-card.ts";
-import { UI_KEYS_VIEW_JS } from "../lib/ui-keys-view.mjs";
-import { UI_EDITOR_JS } from "../lib/ui-editor.mjs";
-import { UI_CLIENT_JS } from "../lib/ui-client.mjs";
+import { UI_KEYS_VIEW_JS } from "../lib/ui-keys-view.ts";
+import { UI_EDITOR_JS } from "../lib/ui-editor.ts";
+import { UI_CLIENT_JS } from "../lib/ui-client.ts";
 
 function makeDomEnv({ port, cookie }) {
   const all = [];
   const makeClassList = (el) => ({
-    add: (...c) => { const s = new Set(el.className.split(/\s+/).filter(Boolean)); c.forEach((x) => s.add(x)); el.className = [...s].join(" "); },
-    remove: (...c) => { const s = new Set(el.className.split(/\s+/).filter(Boolean)); c.forEach((x) => s.delete(x)); el.className = [...s].join(" "); },
+    add: (...c) => { const s = new Set(el.className.split(/\s+/).filter(Boolean)); for (const x of c) s.add(x); el.className = [...s].join(" "); },
+    remove: (...c) => { const s = new Set(el.className.split(/\s+/).filter(Boolean)); for (const x of c) s.delete(x); el.className = [...s].join(" "); },
     toggle: (c, f) => { const s = new Set(el.className.split(/\s+/).filter(Boolean)); const on = f ?? !s.has(c); if (on) s.add(c); else s.delete(c); el.className = [...s].join(" "); },
     contains: (c) => el.className.split(/\s+/).includes(c),
   });
@@ -30,10 +30,10 @@ function makeDomEnv({ port, cookie }) {
       get textContent() { return this._textContent + this.children.map((c) => c.textContent).join(""); },
       set textContent(v) { this._textContent = String(v); },
       appendChild(c) { this.children.push(c); return c; },
-      append(...cs) { cs.forEach((c) => this.appendChild(c)); },
+      append(...cs) { for (const c of cs) this.appendChild(c); },
       replaceChildren(...cs) { this.children = [...cs]; },
-      addEventListener(ev, fn) { (this.listeners[ev] ||= []).push(fn); },
-      click() { (this.listeners.click || []).forEach((fn) => fn({ stopPropagation() {}, target: this })); },
+      addEventListener(ev, fn) { if (!this.listeners[ev]) this.listeners[ev] = []; this.listeners[ev].push(fn); },
+      click() { for (const fn of this.listeners.click || []) fn({ stopPropagation() {}, target: this }); },
       focus() {},
       remove() {},
     };
@@ -81,7 +81,7 @@ function makeDomEnv({ port, cookie }) {
       createElement: (t) => createEl(t),
       getElementById: (id) => fixed[id] || null,
       querySelectorAll: (sel) => segs[sel.replace(" .seg-btn", "")] || [],
-      addEventListener: (ev, fn) => (docListeners[ev] ||= []).push(fn),
+      addEventListener: (ev, fn) => { if (!docListeners[ev]) docListeners[ev] = []; docListeners[ev].push(fn); },
     },
     fetch: (path, opts = {}) => new Promise((resolve, reject) => {
       const req = http.request({

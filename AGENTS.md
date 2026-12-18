@@ -28,11 +28,11 @@ npm run demo-ui   # the Inspector over the synthetic demo store, no unlock neede
 
 | Check | What fails it |
 |---|---|
-| `scripts/check-loc.mjs` | A file under `bin/`, `lib/`, `scripts/` or `test/` over 250 lines. |
+| `scripts/check-loc.ts` | A file under `bin/`, `lib/`, `scripts/` or `test/` over 250 lines. |
 | `scripts/check-docs.ts` | A folder under `docs/` other than `architecture/` or `product/`, a file loose at `docs/` root, a page without a `Status:` line in its first 15 lines, or a relative link or image that does not resolve. |
 | `scripts/check-public-surface.ts` | A packed file outside `bin/`, `lib/`, `README.md`, `LICENSE`, `package.json`; a home-folder path, an email address outside the example domains, or a string that looks like a live credential. With `--terms <file>`, a term from that file. |
 | `node --test` | Any test. |
-| `scripts/seed-demo.mjs --verify` | The demo store failing to seed or to verify. |
+| `scripts/seed-demo.ts --verify` | The demo store failing to seed or to verify. |
 
 ## Rules the code keeps
 

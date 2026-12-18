@@ -10,11 +10,11 @@ import test from "node:test";
 import { recoverGate } from "../lib/cli-harvest.ts";
 import { pushCloudflareWorkerSecrets } from "../lib/cloudflare.ts";
 import { generateIdentity, valueFingerprint } from "../lib/crypto.ts";
-import { inspectKey } from "../lib/dossier.mjs";
+import { inspectKey } from "../lib/dossier.ts";
 import { harvestEnv, HARVEST_FORMAT, sealEnvelopeWeb } from "../lib/harvest-core.ts";
 import { BUNDLE_FORMAT } from "../lib/harvest.ts";
 import { mergeHarvest, openBundle, pushableNames } from "../lib/recover.ts";
-import { normalizeKeyEntry, readScopeEnv, writeSchemaProjection, writeScopeEnv, writeVaultMeta } from "../lib/store.mjs";
+import { normalizeKeyEntry, readScopeEnv, writeSchemaProjection, writeScopeEnv, writeVaultMeta } from "../lib/store.ts";
 
 const WORKER = {
   SYNTH_SAME: "SYNTH_same",
@@ -49,7 +49,7 @@ test("recover is refused in an agent session on a real store and asks one human 
   const bundle = { count: 3, worker: "w", scope: "s/app", env: "prod" };
   assert.throws(() => recoverGate({ synthetic: false }, bundle, { CLAUDECODE: "1" }, () => ({ ok: true })), /human_only/);
   let asked = "";
-  recoverGate({ synthetic: false }, bundle, {}, (reason: string) => ((asked = reason), { ok: true }));
+  recoverGate({ synthetic: false }, bundle, {}, (reason: string) => { asked = reason; return { ok: true }; });
   assert.match(asked, /take in 3 secrets from the w Worker into s\/app:prod/);
   assert.throws(() => recoverGate({ synthetic: false }, bundle, {}, () => ({ ok: false, error: "cancelled" })), /touch_id_refused/);
   assert.equal(recoverGate({ synthetic: true }, bundle, { CLAUDECODE: "1" }).synthetic, true);

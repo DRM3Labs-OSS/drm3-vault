@@ -3,8 +3,8 @@
 // one new version and deployment). Either way only while the Worker serves one version at 100% that is also its
 // newest upload: Cloudflare refuses a secret change otherwise (error 10215), and the vault says so before writing.
 import { valueFingerprint } from "./crypto.ts";
-import { resolveScope } from "./resolve.mjs";
-import { readScopeEnv, writeSchemaProjection, writeScopeEnv } from "./store.mjs";
+import { resolveScope } from "./resolve.ts";
+import { readScopeEnv, writeSchemaProjection, writeScopeEnv } from "./store.ts";
 
 export const NEVER_PUSH_TO_WORKER = new Set<string>([
   "CLOUDFLARE_API_TOKEN",

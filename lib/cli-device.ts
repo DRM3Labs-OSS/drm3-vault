@@ -11,10 +11,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { hostname } from "node:os";
 import { join } from "node:path";
-import { isAgentEnvironment, requireTouchId } from "./biometric.mjs";
+import { isAgentEnvironment, requireTouchId } from "./biometric.ts";
 import { addDevice, deviceFingerprint, joinCode, listDevices, newDeviceIdentity, parseJoinCode, removeDevice, vaultFiles } from "./device.ts";
-import { loadKeychainIdentity, storeKeychainIdentity } from "./keychain.mjs";
-import { readVaultMeta } from "./store.mjs";
+import { loadKeychainIdentity, storeKeychainIdentity } from "./keychain.ts";
+import { readVaultMeta } from "./store.ts";
 
 export const MACHINE_SLOT = "owner";
 const say = (s: string) => console.error(`vk: ${s}`);

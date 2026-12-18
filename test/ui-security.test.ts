@@ -4,7 +4,7 @@ import http from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { seedDemoStore } from "../scripts/seed-demo.mjs";
+import { seedDemoStore } from "../scripts/seed-demo.ts";
 import { startUiServer } from "../lib/ui-server.ts";
 
 function rawRequest({ port, method = "GET", path = "/", headers = {}, body = null }) {

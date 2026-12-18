@@ -2,8 +2,8 @@
 import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import { basename, dirname } from "node:path";
 import { valueFingerprint } from "./crypto.ts";
-import { resolveScope } from "./resolve.mjs";
-import { normalizeKeyEntry, readScopeEnv, writeSchemaProjection, writeScopeEnv } from "./store.mjs";
+import { resolveScope } from "./resolve.ts";
+import { normalizeKeyEntry, readScopeEnv, writeSchemaProjection, writeScopeEnv } from "./store.ts";
 
 export function cleanDotenvLabel(dotenvPath, explicitLabel) {
   if (explicitLabel) return explicitLabel;

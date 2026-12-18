@@ -8,7 +8,7 @@ import { join, resolve } from "node:path";
 import { HARVEST_FORMAT, harvestEnv, sealEnvelopeWeb } from "./harvest-core.ts";
 import { BUNDLE_FORMAT } from "./harvest.ts";
 import { keccak256 } from "./keccak.ts";
-import { assertValidEnv, assertValidScope, readSchemaProjection, readVaultMeta, recipientsFor } from "./store.mjs";
+import { assertValidEnv, assertValidScope, readSchemaProjection, readVaultMeta, recipientsFor } from "./store.ts";
 
 /** The `worker` a wallet bundle names: bundles share the harvest format, so recover and its checks apply unchanged. */
 export const WALLET_SOURCE = "wallet";

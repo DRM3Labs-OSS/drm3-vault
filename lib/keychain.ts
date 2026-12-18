@@ -71,7 +71,7 @@ export function loadKeychainIdentity(service, role = "owner", opts = {}) {
   const platform = opts.platform || process.platform;
   const label = `${service}/${role}`;
 
-  let res;
+  let res: { status: number | null; stdout: string; stderr: string; error?: NodeJS.ErrnoException };
   if (platform === "darwin") {
     const account = opts.account || process.env.USER || "drm3";
     res = runCmd(opts.runner, "/usr/bin/security", ["find-generic-password", "-a", account, "-s", label, "-w"], {
@@ -95,7 +95,7 @@ export function loadKeychainIdentity(service, role = "owner", opts = {}) {
   if (res.status !== 0 || !res.stdout) {
     throw new Error(`keychain_not_found: ${label}`);
   }
-  let parsed;
+  let parsed: { id?: string; pub?: string; sec?: string } | undefined;
   try {
     parsed = JSON.parse(res.stdout.trim());
   } catch {

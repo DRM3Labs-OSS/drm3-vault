@@ -1,11 +1,11 @@
 // CLI handlers for `vk harvest-cf` (agent-safe: public keys only) and `vk recover` (human only: one Touch ID).
 // Both print names, counts, ids and fingerprints; neither prints a value or the ciphertext.
 import { resolve } from "node:path";
-import { isAgentEnvironment, requireTouchId } from "./biometric.mjs";
-import { splitTarget } from "./cli-ops.mjs";
+import { isAgentEnvironment, requireTouchId } from "./biometric.ts";
+import { splitTarget } from "./cli-ops.ts";
 import { harvestWorker } from "./harvest.ts";
 import { collectBundles, recoverBatch, summaryLine, unlockReason } from "./recover-batch.ts";
-import { readVaultMeta } from "./store.mjs";
+import { readVaultMeta } from "./store.ts";
 
 const say = (s: string) => console.error(`vk: ${s}`);
 

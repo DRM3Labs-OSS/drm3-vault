@@ -26,7 +26,7 @@ flowchart TB
 
   subgraph Commands["Command handlers"]
     direction LR
-    OPS["cli-ops.mjs<br/>inspect, meta, rotate,<br/>.env moves, push-cf"]
+    OPS["cli-ops.ts<br/>inspect, meta, rotate,<br/>.env moves, push-cf"]
     HAR["cli-harvest.ts<br/>harvest-cf, recover"]
     DEV["cli-device.ts<br/>device init, add, remove"]
     WAL["cli-wallet.ts<br/>wallet new"]
@@ -35,13 +35,13 @@ flowchart TB
 
   subgraph Core["Core: no I/O beyond the store"]
     direction LR
-    RES["resolve.mjs<br/>scope chain and policy"] --> STO["store.mjs<br/>files, recipients, schema"] --> CRY["crypto.ts<br/>seal and open envelopes"]
+    RES["resolve.ts<br/>scope chain and policy"] --> STO["store.ts<br/>files, recipients, schema"] --> CRY["crypto.ts<br/>seal and open envelopes"]
   end
 
   subgraph Machine["This machine"]
     direction LR
-    KC["keychain.mjs<br/>Keychain or Secret Service"]
-    BIO["biometric.mjs<br/>Touch ID or PAM, agent detection"]
+    KC["keychain.ts<br/>Keychain or Secret Service"]
+    BIO["biometric.ts<br/>Touch ID or PAM, agent detection"]
     USE["key-uses.ts<br/>serve log"]
   end
 
@@ -57,13 +57,13 @@ flowchart TB
 |---|---|
 | `bin/vk-cli.ts` | The `vk` command: parses arguments, finds the store (`--store`, then `$VK_STORE`, then `.`) and the identity, runs `init`, `set`, `describe`, `run`, `ui`, `verify`, `audit`, and hands the rest to the handlers. |
 | `lib/crypto.ts` | The envelope: X25519, HKDF-SHA256, AES-256-GCM; identities (`vkpub1_`, `vksec1_`); value fingerprints. |
-| `lib/store.mjs` | Reads and writes `vault.json`, scope files and envelopes; picks the recipients each scope is sealed to; writes the public `schema.json`. |
-| `lib/resolve.mjs` | Walks a scope's chain, merges inherited keys, and applies `caller` and `tier` from the opened envelope; `vk verify`. |
-| `lib/keychain.mjs`, `lib/keychain-win.ts` | Keeps an identity in macOS Keychain (`/usr/bin/security`), Windows Credential Manager (`advapi32.dll`), or Linux Secret Service (`secret-tool`). |
-| `lib/biometric.mjs`, `lib/biometric-win.ts` | The human unlock (Touch ID on macOS, Windows Hello / TTY on Windows, PAM / TTY on Linux) and the agent detector. |
+| `lib/store.ts` | Reads and writes `vault.json`, scope files and envelopes; picks the recipients each scope is sealed to; writes the public `schema.json`. |
+| `lib/resolve.ts` | Walks a scope's chain, merges inherited keys, and applies `caller` and `tier` from the opened envelope; `vk verify`. |
+| `lib/keychain.ts`, `lib/keychain-win.ts` | Keeps an identity in macOS Keychain (`/usr/bin/security`), Windows Credential Manager (`advapi32.dll`), or Linux Secret Service (`secret-tool`). |
+| `lib/biometric.ts`, `lib/biometric-win.ts` | The human unlock (Touch ID on macOS, Windows Hello / TTY on Windows, PAM / TTY on Linux) and the agent detector. |
 | `lib/cli-recovery.ts` | `vk recovery export`: human-only export of the recovery identity for offline storage, then removal from the local Keychain. |
 | `lib/key-uses.ts`, `lib/audit.ts` | The serve log and the key page (`vk audit`): purpose, issuer, holder, deployments, last served, gaps. |
-| `lib/dossier.mjs`, `lib/cli-ops.mjs` | Metadata, rotation, `unset`; the `.env` moves (`lib/dotenv.mjs`, `lib/dotenv-retire.mjs`). |
+| `lib/dossier.ts`, `lib/cli-ops.ts` | Metadata, rotation, `unset`; the `.env` moves (`lib/dotenv.ts`, `lib/dotenv-retire.ts`). |
 | `lib/cloudflare.ts` | `vk push-cf`: sets a scope's values as a Worker's secrets and stamps each key's sync state. |
 | `lib/harvest*.ts`, `lib/recover*.ts` | `vk harvest-cf` (a Worker seals its own secrets back) and `vk recover` (takes sealed bundles into scopes). |
 | `lib/wallet.ts`, `lib/keccak.ts` | `vk wallet new`: an Ethereum key made and sealed in one step, with its EIP-55 address. |

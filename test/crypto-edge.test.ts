@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { decryptEnvelope, encryptEnvelope, generateIdentity } from "../lib/crypto.ts";
-import { loadKeychainIdentity } from "../lib/keychain.mjs";
+import { loadKeychainIdentity } from "../lib/keychain.ts";
 
 function flipByteB64Url(b64: string): string {
   const buf = Buffer.from(b64, "base64url");

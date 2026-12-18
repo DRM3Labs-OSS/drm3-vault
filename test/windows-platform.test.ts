@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { generateIdentity } from "../lib/crypto.ts";
-import { loadKeychainIdentity, storeKeychainIdentity } from "../lib/keychain.mjs";
-import { requireTouchId } from "../lib/biometric.mjs";
+import { loadKeychainIdentity, storeKeychainIdentity } from "../lib/keychain.ts";
+import { requireTouchId } from "../lib/biometric.ts";
 import { openBrowserUrl } from "../lib/biometric-win.ts";
 import { usesPath } from "../lib/key-uses.ts";
 

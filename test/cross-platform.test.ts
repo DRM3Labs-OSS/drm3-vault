@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ensureMacAuthHelper, requireTouchId } from "../lib/biometric.mjs";
-import { loadKeychainIdentity, storeKeychainIdentity } from "../lib/keychain.mjs";
+import { ensureMacAuthHelper, requireTouchId } from "../lib/biometric.ts";
+import { loadKeychainIdentity, storeKeychainIdentity } from "../lib/keychain.ts";
 
 test("ensureMacAuthHelper compiles and signs DRM3 Vault.app bundle cleanly", { skip: process.platform !== "darwin" }, () => {
   const cacheRoot = mkdtempSync(join(tmpdir(), "vk-auth-cache-"));

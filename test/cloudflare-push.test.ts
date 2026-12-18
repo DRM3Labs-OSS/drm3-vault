@@ -5,8 +5,8 @@ import { join } from "node:path";
 import test from "node:test";
 import { pushCloudflareWorkerSecrets } from "../lib/cloudflare.ts";
 import { generateIdentity } from "../lib/crypto.ts";
-import { inspectKey, rotateKeyValue } from "../lib/dossier.mjs";
-import { normalizeKeyEntry, writeSchemaProjection, writeScopeEnv, writeScopeMeta, writeVaultMeta } from "../lib/store.mjs";
+import { inspectKey, rotateKeyValue } from "../lib/dossier.ts";
+import { normalizeKeyEntry, writeSchemaProjection, writeScopeEnv, writeScopeMeta, writeVaultMeta } from "../lib/store.ts";
 
 test("pushCloudflareWorkerSecrets pushes intersection, strips prefix, bounces Worker, and tracks rotation drift", async () => {
   const dir = mkdtempSync(join(tmpdir(), "vk-cf-push-"));

@@ -1,6 +1,6 @@
 // CLI handler for `vk wallet new <scope:env> <NAME> [--label <text>]`. Agent-safe: public keys only. Prints the
 // address, the names and the bundle path; never the key. The owner takes the bundle in with `vk recover <bundle>`.
-import { splitTarget } from "./cli-ops.mjs";
+import { splitTarget } from "./cli-ops.ts";
 import { sealNewWallet } from "./wallet.ts";
 
 const USAGE = "usage: vk wallet new <scope:env> <NAME> [--label <text>]";

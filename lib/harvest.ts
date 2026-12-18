@@ -8,7 +8,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { ANSWER_FORMAT, TOKEN_HEADER, harvestEnv, type HarvestConfig } from "./harvest-core.ts";
 import { cfClient, deploy, publicBase, readUntilFound, readWorkerState, restoreDeployment, secretBindingNames, SETTLE, uploadHarvestVersion, type Fetch, type Settle } from "./harvest-cf.ts";
-import { assertValidEnv, assertValidScope, readVaultMeta, recipientsFor } from "./store.mjs";
+import { assertValidEnv, assertValidScope, readVaultMeta, recipientsFor } from "./store.ts";
 
 export const BUNDLE_FORMAT = "drm3-vault-harvest-bundle/v1";
 export const VERSION_BINDING = "VK_HARVEST_VERSION";

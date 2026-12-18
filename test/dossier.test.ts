@@ -4,10 +4,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { generateIdentity, valueFingerprint } from "../lib/crypto.ts";
-import { inspectKey, rotateKeyValue, updateKeyMeta } from "../lib/dossier.mjs";
-import { moveDotenvKey } from "../lib/dotenv.mjs";
-import { resolveScope } from "../lib/resolve.mjs";
-import { writeSchemaProjection, writeScopeMeta, writeVaultMeta } from "../lib/store.mjs";
+import { inspectKey, rotateKeyValue, updateKeyMeta } from "../lib/dossier.ts";
+import { moveDotenvKey } from "../lib/dotenv.ts";
+import { resolveScope } from "../lib/resolve.ts";
+import { writeSchemaProjection, writeScopeMeta, writeVaultMeta } from "../lib/store.ts";
 
 test("lifecycle dossier: move stamps origin_source + history, meta updates in place, rotate tracks fingerprint & drift", () => {
   const dir = mkdtempSync(join(tmpdir(), "vk-dossier-"));

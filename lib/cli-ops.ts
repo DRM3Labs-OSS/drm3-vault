@@ -1,11 +1,11 @@
 // CLI handlers for key lifecycle & migration operations (inspect, meta, rotate, move/restore-dotenv-key).
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { isAgentEnvironment } from "./biometric.mjs";
+import { isAgentEnvironment } from "./biometric.ts";
 import { pushCloudflareWorkerSecrets } from "./cloudflare.ts";
-import { inspectKey, rotateKeyValue, unsetKey, updateKeyMeta } from "./dossier.mjs";
-import { diffDotenv, importDotenv, moveDotenvKey, restoreDotenvKey } from "./dotenv.mjs";
-import { exportDotenv, retireDotenv } from "./dotenv-retire.mjs";
+import { inspectKey, rotateKeyValue, unsetKey, updateKeyMeta } from "./dossier.ts";
+import { diffDotenv, importDotenv, moveDotenvKey, restoreDotenvKey } from "./dotenv.ts";
+import { exportDotenv, retireDotenv } from "./dotenv-retire.ts";
 
 export function splitTarget(target) {
   const idx = String(target || "").lastIndexOf(":");

@@ -3,13 +3,13 @@
 import { spawnSync } from "node:child_process";
 import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { isAgentEnvironment, requireTouchId } from "../lib/biometric.mjs";
+import { isAgentEnvironment, requireTouchId } from "../lib/biometric.ts";
 import { openBrowserUrl } from "../lib/biometric-win.ts";
-import { handleLifecycleCommand, keyMetaFromOpts, splitTarget } from "../lib/cli-ops.mjs";
+import { handleLifecycleCommand, keyMetaFromOpts, splitTarget } from "../lib/cli-ops.ts";
 import { generateIdentity, valueFingerprint } from "../lib/crypto.ts";
-import { loadKeychainIdentity, storeKeychainIdentity } from "../lib/keychain.mjs";
-import { resolveScope, verifyStore } from "../lib/resolve.mjs";
-import { normalizeKeyEntry, readSchemaProjection, readScopeEnv, readVaultMeta, writeSchemaProjection, writeScopeEnv, writeVaultMeta } from "../lib/store.mjs";
+import { loadKeychainIdentity, storeKeychainIdentity } from "../lib/keychain.ts";
+import { resolveScope, verifyStore } from "../lib/resolve.ts";
+import { normalizeKeyEntry, readSchemaProjection, readScopeEnv, readVaultMeta, writeSchemaProjection, writeScopeEnv, writeVaultMeta } from "../lib/store.ts";
 import { auditStore, renderAudit } from "../lib/audit.ts";
 import { handleHarvestCommand } from "../lib/cli-harvest.ts";
 import { handleDeviceCommand } from "../lib/cli-device.ts";

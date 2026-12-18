@@ -1,4 +1,8 @@
-![DRM3 Vault — Zero-server, zero-dependency encrypted secret vault](docs/product/img/drm3-vault-banner.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/product/img/drm3-vault-banner-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/product/img/drm3-vault-banner-light.png" />
+  <img alt="DRM3 Vault — Zero-server, zero-dependency encrypted secret vault" src="docs/product/img/drm3-vault-banner-light.png" width="100%" />
+</picture>
 
 # `@drm3/vault` (`vk`)
 
