@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { deviceAdd, deviceGate, deviceInit, deviceRemove } from "../lib/cli-device.ts";
 import { encryptEnvelope, generateIdentity } from "../lib/crypto.ts";
@@ -198,7 +199,7 @@ test("vk device init, add and list print no private key and no value", async () 
   try {
     mkdirSync(join(storeDir, ".keys"), { recursive: true });
     writeFileSync(join(storeDir, ".keys", "owner.key"), JSON.stringify(owner), { mode: 0o600 });
-    const vk = new URL("../bin/vk.mjs", import.meta.url).pathname;
+    const vk = fileURLToPath(new URL("../bin/vk.mjs", import.meta.url));
     const run = (...args: string[]) => spawnSync(process.execPath, [vk, ...args, "--store", storeDir], { encoding: "utf8", env: NO_AGENT });
     const init = run("device", "init", "--label", "CLI Mac");
     assert.equal(init.status, 0, init.stderr);

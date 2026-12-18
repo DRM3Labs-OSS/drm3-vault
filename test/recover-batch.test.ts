@@ -6,6 +6,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { recoverGate } from "../lib/cli-harvest.ts";
 import { generateIdentity } from "../lib/crypto.ts";
@@ -14,7 +15,7 @@ import { BUNDLE_FORMAT } from "../lib/harvest.ts";
 import { collectBundles, recoverBatch, unlockReason } from "../lib/recover-batch.ts";
 import { normalizeKeyEntry, readScopeEnv, writeSchemaProjection, writeScopeEnv, writeVaultMeta } from "../lib/store.ts";
 
-const VK = new URL("../bin/vk.mjs", import.meta.url).pathname;
+const VK = fileURLToPath(new URL("../bin/vk.mjs", import.meta.url));
 const NO_NET = "data:text/javascript,globalThis.fetch=()=>{throw new Error('network_used')}";
 
 async function makeBundle(to: any[], worker: string, scope: string, secrets: Record<string, string>, runId: string, at: string) {

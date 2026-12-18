@@ -6,6 +6,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { recoverGate } from "../lib/cli-harvest.ts";
 import { pushCloudflareWorkerSecrets } from "../lib/cloudflare.ts";
@@ -96,7 +97,7 @@ test("vk recover writes nothing to the Worker and prints no value", async () => 
     writeFileSync(bundlePath, JSON.stringify(bundle));
     writeFileSync(join(dir, "owner.key"), JSON.stringify(owner));
     const noNet = "data:text/javascript,globalThis.fetch=()=>{throw new Error('network_used')}";
-    const vk = new URL("../bin/vk.mjs", import.meta.url).pathname;
+    const vk = fileURLToPath(new URL("../bin/vk.mjs", import.meta.url));
     const r = spawnSync(process.execPath, ["--import", noNet, vk, "recover", bundlePath, "--store", storeDir, "--identity", join(dir, "owner.key")], { encoding: "utf8", env: { PATH: process.env.PATH } });
     assert.equal(r.status, 0, r.stderr);
     const out = JSON.parse(r.stdout);
