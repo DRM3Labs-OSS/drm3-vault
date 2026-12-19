@@ -1,5 +1,5 @@
 // Hardened 127.0.0.1 ephemeral UI server: Host guard, fragment->cookie+CSRF, strict CSP, lazy reveal.
-import { randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { createServer } from "node:http";
 import { keyFacts, readServes } from "./audit.ts";
 import { valueFingerprint } from "./crypto.ts";
@@ -14,10 +14,10 @@ import { UI_EDITOR_JS } from "./ui-editor.ts";
 
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'";
 function safeEq(a, b) {
-  if (typeof a !== "string" || typeof b !== "string") return false;
-  const ba = Buffer.from(a, "utf8");
-  const bb = Buffer.from(b, "utf8");
-  return ba.length === bb.length && timingSafeEqual(ba, bb);
+  if (typeof a !== "string" || typeof b !== "string" || !a || !b) return false;
+  const ha = createHash("sha256").update(a, "utf8").digest();
+  const hb = createHash("sha256").update(b, "utf8").digest();
+  return timingSafeEqual(ha, hb);
 }
 
 function parseCookies(header = "") {

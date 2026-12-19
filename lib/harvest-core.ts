@@ -82,11 +82,13 @@ export async function sealEnvelopeWeb(payload: unknown, recipients: Recipient[],
   return { format: ENVELOPE_FORMAT, scope, env, recipients: stanzas, nonce: b64u(nonce), ciphertext: b64u(body.ct), tag: b64u(body.tag) };
 }
 
-/** Equal-time comparison of two hex digests of equal length. */
-function sameHex(a: unknown, b: unknown): boolean {
-  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= (a as string).charCodeAt(i) ^ (b as string).charCodeAt(i);
+/** Constant-time comparison of two hex digests without returning early on length mismatch. */
+function sameHex(sent: unknown, held: unknown): boolean {
+  if (typeof sent !== "string" || typeof held !== "string" || !sent || !held) return false;
+  let diff = sent.length ^ held.length;
+  for (let i = 0; i < sent.length; i++) {
+    diff |= sent.charCodeAt(i) ^ held.charCodeAt(i % held.length);
+  }
   return diff === 0;
 }
 
