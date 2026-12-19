@@ -1,6 +1,6 @@
 # Envelope Format, Scope Inheritance, and Contract vs. Custody
 
-> **Status: LIVE** - 2026-12-16 (item 8, the wallet bundle, v0.12.0; the one-page picture is [`overview.md`](overview.md)). 2026-12-14 (items 5 and 7, a second Mac, v0.10.0; item 6, the harvest bundle, v0.9.0). 2026-12-13. Describes `@drm3/vault` (`vk`) as implemented in `lib/crypto.ts`, `lib/store.ts`, `lib/resolve.ts`, `lib/dossier.ts`, `lib/keychain.ts`, `lib/device.ts`, and `lib/ui-server.ts`. The key page (`lib/audit.ts`, `lib/key-uses.ts`) is in the README.
+> **Status: LIVE** - 2026-12-18 (section 4, egress lists and phantoms, v0.14.0). 2026-12-16 (item 8, the wallet bundle, v0.12.0; the one-page picture is [`overview.md`](overview.md)). 2026-12-14 (items 5 and 7, a second Mac, v0.10.0; item 6, the harvest bundle, v0.9.0). 2026-12-13. Describes `@drm3/vault` (`vk`) as implemented in `lib/crypto.ts`, `lib/store.ts`, `lib/resolve.ts`, `lib/dossier.ts`, `lib/keychain.ts`, `lib/device.ts`, and `lib/ui-server.ts`. The key page (`lib/audit.ts`, `lib/key-uses.ts`) is in the README.
 
 ## 1. Cryptographic Envelope (`drm3-vault-envelope/v1`)
 
@@ -38,3 +38,31 @@ Each `<scope>/<env>.vk.json` file is an independent JSON envelope:
 | **Custody & Secret** | Inside encrypted `<env>.vk.json` only | `note` hidden; `value` only injected into `agent-ok` subprocesses | `value`, `scope_note`, `note`, `override_note` |
 
 Runtime resolution (`resolveScope`) enforces `caller` and `tier` **solely from the decrypted `.vk.json` payload**, never from `schema.json`.
+
+## 4. Egress lists and phantoms (`vk run --proxy`)
+
+A key's `egress` is a list of the hosts its value may be sent to. It is sealed in the envelope with the value and
+projected into `schema.json` for reading; `vk run` takes it from the opened envelope only. `vk set`, `vk meta` and
+every other write refuse an entry that does not parse (`invalid_egress_entry`).
+
+| Entry | Matches |
+|---|---|
+| `api.example.com` | `api.example.com` on port 443 |
+| `api.example.com:8443` | `api.example.com` on port 8443 |
+| `*.example.com` | any name below `example.com` (`eu.example.com`, `a.b.example.com`) on port 443, never `example.com` itself |
+| `https://api.example.com` | the same as `api.example.com` |
+
+Refused: an IP address, a path, a scheme other than `https`, and a single label other than `localhost`. Names are
+matched case-blind, with a trailing dot dropped.
+
+A **phantom** is `vkph_` followed by 43 base64url characters (256 random bits), made for one key in one run and held
+only by that run's proxy. In a request inside a tunnel to a listed host, the proxy replaces each phantom of a key
+whose list names the host and port with its value: percent-encoded in the request target, as is in a header, and
+inside the decoded `user:password` of `Authorization: Basic`. A value holding CR, LF or NUL cannot be put in a header
+and stops the run before it starts (`proxy_value_unsafe`).
+
+The run's CA certificate (X.509 v3, ECDSA P-256 with SHA-256) carries `basicConstraints` (CA, path length 0),
+`keyUsage` (`keyCertSign`, `cRLSign`) and critical `nameConstraints`: one permitted `dNSName` subtree per listed host
+(for `*.example.com`, `example.com`) and excluded `iPAddress` subtrees `0.0.0.0/0` and `::/0`. A leaf is issued per
+host on first use, valid for one day, with the host as its only `subjectAltName` and `serverAuth` as its only extended
+key usage. Each serve made through the proxy is logged with `"via": "proxy"`.

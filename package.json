@@ -1,8 +1,8 @@
 {
   "name": "@drm3/vault",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "private": true,
-  "description": "Zero-server, zero-dependency hierarchical secret vault with X25519+AES-256-GCM envelopes, macOS/Windows/Linux keychain & biometric gating, AI-agent policy enforcement, and an ephemeral localhost Inspector UI.",
+  "description": "Zero-server, zero-dependency hierarchical secret vault with X25519+AES-256-GCM envelopes, macOS/Windows/Linux keychain & biometric gating, AI-agent policy enforcement, a phantom-token egress proxy, and an ephemeral localhost Inspector UI.",
   "license": "Apache-2.0",
   "type": "module",
   "bin": {

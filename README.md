@@ -27,6 +27,7 @@ Plaintext `.env` files were designed for a world where only you read your laptop
   - **Linux:** Freedesktop Secret Service (`secret-tool`) + PAM/`fprintd` or `/dev/tty`.
   - **Headless / CI:** Portable mode-`0600` `--identity <key-file>`.
 - **Ciphertext-enforced AI-agent boundary:** Keys carry encrypted `caller` (`agent-ok`, `human`, `ci`) and `tier` (`read`, `write`, `deploy`, `spend`, `root-crypto`) policies. Agent environments are automatically blocked from human prompts and withheld from `human`, `spend`, and `root-crypto` secrets — even if plaintext `schema.json` is tampered with.
+- **Phantom-token egress proxy (`vk run --proxy`):** A key with an egress host list reaches the child process as a random stand-in. A `127.0.0.1` proxy swaps in the value only inside requests to that key's hosts, over TLS checked against Node's bundled roots, under a per-run CA that X.509 name constraints limit to those hosts. Agent sessions always get the stand-in.
 - **Hierarchical scopes & hard root isolation:** Inheritance flows top-down (`platform` → `platform/ops` → `platform/ingest/feeds`), while distinct top-level roots (`enterprise/partner-a`) never inherit from `platform`.
 - **Multi-recipient by default (`min_recipients >= 2`):** Every `(scope, env)` file is sealed to at least two X25519 identities (owner + recovery, plus any synced devices via `vk device`), with `(scope, env)` AAD binding preventing cross-environment ciphertext swaps.
 - **Hardened localhost Inspector (`vk ui`):** Ephemeral `127.0.0.1` web UI with `Host` DNS-rebinding guard, strict CSP, `HttpOnly; SameSite=Strict` cookie + CSRF token, lazy per-key reveal, inline rotation, and live **Owner / AI Agent / Contractor** role simulation.
@@ -88,6 +89,7 @@ flowchart LR
 | Native Touch ID / Windows Hello / PAM | No | No | Paid / SSO | **Yes (built-in)** |
 | Hierarchical scopes + hard root isolation | No | No | Manual | **Yes** |
 | Ephemeral localhost Inspector UI | No | No | Web console | **Yes (`vk ui`, strict CSP)** |
+| Child process never holds the value (egress-bound stand-ins) | No | No | No | **Yes (`vk run --proxy`)** |
 | Cloudflare Workers push & secret harvest | No | No | Push only | **Yes (`push-cf` + `harvest-cf`)** |
 
 ---
@@ -98,7 +100,7 @@ flowchart LR
 ```bash
 git clone https://github.com/DRM3Labs-OSS/drm3-vault.git
 cd drm3-vault
-npm run gate      # LOC cap, docs, public-surface check, 59 tests, demo verification
+npm run gate      # LOC cap, docs, public-surface check, 72 tests, demo verification
 npm run demo-ui   # opens the Inspector UI over synthetic demo keys
 ```
 
@@ -148,9 +150,10 @@ vk ui
 | `vk init [--keychain <svc>]` | Initialize a new store with owner + recovery X25519 recipients (`min_recipients: 2`). |
 | `vk set <scope:env> <KEY>` | Read a secret from stdin, validate `shape`, encrypt into `<scope>/<env>.vk.json`, and update `schema.json`. |
 | `vk run <scope:env> --keys K1,K2 -- <cmd>` | Inject only policy-allowed keys into a child process's env without writing plaintext to disk. |
+| `vk run <scope:env> --keys K1,K2 --proxy -- <cmd>` | Give the child a phantom per key instead of its value; a localhost egress proxy puts the value into requests to that key's egress hosts only, over verified TLS. Agent sessions get phantoms for every key with an egress list. |
 | `vk describe [scope]` | List scopes or inspect the non-secret `schema.json` contract. |
 | `vk inspect [KEY] [--env prod]` | Non-secret custody dossier (`owner`, `origin_source`, `issuer`, `fingerprint`, `sync`, `history[]`). |
-| `vk meta <scope:env> <KEY>` | Update `desc`, `note`, `owner`, `issuer`, `caller`, or `tier` in place without re-entering the secret. |
+| `vk meta <scope:env> <KEY>` | Update `desc`, `note`, `owner`, `issuer`, `caller`, `tier`, or `egress` in place without re-entering the secret. |
 | `vk rotate <scope:env> <KEY>` | Rotate a secret from stdin, log `prev_fingerprint -> fingerprint`, and flag synced targets as `drifted`. |
 | `vk audit [--all] [--json]` | Key hygiene report: purpose, issuer, holder, deployed targets, last served, last rotated, and gaps. |
 | `vk verify` | Verify every encrypted envelope decrypts with valid `(scope, env)` AAD binding. |
@@ -168,7 +171,7 @@ vk ui
 
 | Guide | What you'll learn |
 |---|---|
-| **[Architecture Overview](docs/architecture/overview.md)** | The complete system on one page — 2 SVG diagrams and 10 Mermaid flowcharts. |
+| **[Architecture Overview](docs/architecture/overview.md)** | The complete system on one page — 2 SVG diagrams and 11 Mermaid diagrams. |
 | **[Design Heritage & Lineage](docs/architecture/design-heritage.md)** | Where `@drm3/vault` came from (`age`, git-encrypted configs, OS keychains, AI-agent threat model) and why it has zero dependencies. |
 | **[Envelope & Scopes Spec](docs/architecture/envelope-and-scopes.md)** | Byte-level X25519 + HKDF-SHA256 + AES-256-GCM wire format, AAD binding, and scope inheritance rules. |
 | **[Threat Model](docs/architecture/threat-model.md)** | Every threat, the control that answers it, the exact test that holds it, and honest design limits. |

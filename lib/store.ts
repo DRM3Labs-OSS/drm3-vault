@@ -2,6 +2,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { decryptEnvelope, encryptEnvelope } from "./crypto.ts";
+import { parseEgressRule } from "./egress.ts";
 
 export const STORE_FORMAT = "drm3-vault-store/v1";
 export const CALLER_VALUES = new Set(["agent-ok", "human", "ci"]);
@@ -115,6 +116,7 @@ export function validateKeyEntry(name, entry) {
   if (entry.egress !== undefined && !Array.isArray(entry.egress)) {
     throw new Error(`invalid_egress: ${name} egress must be an array`);
   }
+  for (const host of entry.egress || []) parseEgressRule(host);
   if (entry.shape) {
     const re = new RegExp(entry.shape);
     if (!re.test(String(entry.value ?? ""))) {

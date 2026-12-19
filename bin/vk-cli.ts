@@ -1,26 +1,25 @@
 #!/usr/bin/env node
 // DRM3 Vault CLI (`vk`) — zero-dependency hierarchical encrypted vault.
-import { spawnSync } from "node:child_process";
 import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { isAgentEnvironment, requireTouchId } from "../lib/biometric.ts";
+import { requireTouchId } from "../lib/biometric.ts";
 import { openBrowserUrl } from "../lib/biometric-win.ts";
 import { handleLifecycleCommand, keyMetaFromOpts, splitTarget } from "../lib/cli-ops.ts";
 import { generateIdentity, valueFingerprint } from "../lib/crypto.ts";
 import { loadKeychainIdentity, storeKeychainIdentity } from "../lib/keychain.ts";
-import { resolveScope, verifyStore } from "../lib/resolve.ts";
+import { verifyStore } from "../lib/resolve.ts";
 import { normalizeKeyEntry, readSchemaProjection, readScopeEnv, readVaultMeta, writeSchemaProjection, writeScopeEnv, writeVaultMeta } from "../lib/store.ts";
 import { auditStore, renderAudit } from "../lib/audit.ts";
 import { handleHarvestCommand } from "../lib/cli-harvest.ts";
 import { handleDeviceCommand } from "../lib/cli-device.ts";
 import { handleRecoveryCommand } from "../lib/cli-recovery.ts";
 import { handleWalletCommand } from "../lib/cli-wallet.ts";
-import { recordServes } from "../lib/key-uses.ts";
+import { cmdRun } from "../lib/cli-run.ts";
 import { startUiServer } from "../lib/ui-server.ts";
 
 const BOOL_FLAGS = new Set([
   "--synthetic", "--dry-run", "--no-open", "--allow-drained", "--allow-empty", "--include-inherited", "--overwrite",
-  "--no-dedupe", "--force", "--allow-new", "--json", "--all", "--help", "--bulk", "--keep",
+  "--no-dedupe", "--force", "--allow-new", "--json", "--all", "--help", "--bulk", "--keep", "--proxy",
 ]);
 
 const resolveStore = (opts) => resolve(opts.store || process.env.VK_STORE || ".");
@@ -129,46 +128,6 @@ function cmdSet(pos, opts) {
   console.log(`Saved ${key} in ${scope}:${env} (fp: ${fp})`);
 }
 
-function cmdRun(pos, opts, passthrough) {
-  if (!passthrough.length) throw new Error("missing command after --");
-  const storeDir = resolveStore(opts);
-  const { scope, env } = splitTarget(pos[0]);
-  const identity = resolveIdentity(storeDir, opts.identity);
-  const agentEnv = isAgentEnvironment(process.env);
-  const caller = agentEnv ? "agent" : (opts.caller || "human");
-  if (caller === "ci" && (!opts.identity || opts.identity === "keychain" || process.stdin?.isTTY)) {
-    throw new Error("ci_requires_headless_identity: --caller ci requires --identity <file> and no interactive TTY");
-  }
-  const requested = (opts.keys || "").split(",").map((s) => s.trim()).filter(Boolean);
-  if (!requested.length) throw new Error("--keys K1,K2 is required");
-
-  let touchIdApproved = false;
-  const meta = readVaultMeta(storeDir);
-  if (!agentEnv && caller === "human") {
-    const check = resolveScope({ storeDir, scope, env, identity, caller: "human" });
-    const needsTouchId = check.keys.some((k) => requested.includes(k.name) && k.tier === "spend");
-    if (needsTouchId && !meta.synthetic) {
-      const auth = requireTouchId(`release spend key(s) for ${scope}:${env}`);
-      if (!auth.ok) throw new Error(`touch_id_refused: ${auth.error}`);
-      touchIdApproved = true;
-    }
-  }
-
-  const resolved = resolveScope({ storeDir, scope, env, identity, caller, touchIdApproved });
-  const keyMap = new Map(resolved.keys.map((k) => [k.name, k]));
-  const withheldMap = new Map(resolved.withheld.map((w) => [w.name, w]));
-  const childEnv = { ...process.env };
-  for (const name of requested) {
-    if (withheldMap.has(name)) throw new Error(`policy_withheld: ${name} (${withheldMap.get(name).reason})`);
-    if (!keyMap.has(name)) throw new Error(`key_not_found: ${name} in ${scope}:${env}`);
-    childEnv[name] = keyMap.get(name).value;
-  }
-
-  recordServes(new Map(requested.map((n) => [n, keyMap.get(n).definedAt])), { program: passthrough[0], where: process.cwd(), caller });
-  const res = spawnSync(passthrough[0], passthrough.slice(1), { stdio: "inherit", env: childEnv });
-  process.exitCode = res.status ?? 1;
-}
-
 async function cmdUi(opts) {
   const storeDir = resolveStore(opts);
   const meta = readVaultMeta(storeDir);
@@ -195,7 +154,7 @@ function printUsage(opts) {
     "  vk inspect [KEY] [--env prod] Show provenance, owner, fingerprint, sync status",
     "  vk audit [--all] [--json]     Every key: purpose, issuer, holder, deployed, last served, rotated, gaps",
     "  vk set <scope:env> <KEY>      Create/update key value from stdin",
-    "  vk meta <scope:env> <KEY>     Update desc, note, owner, tier, or caller",
+    "  vk meta <scope:env> <KEY>     Update desc, note, owner, tier, caller, or egress",
     "  vk rotate <scope:env> <KEY>   Rotate key value from stdin with history log",
     "  vk push-cf <scope:env>        Push secrets to Cloudflare Worker (--worker <name>, --bulk for one change)",
     "  vk harvest-cf --worker <name> --scope <scope:env>  Seal a Worker's own secrets to the vault (public keys only)",
@@ -205,6 +164,7 @@ function printUsage(opts) {
     "  vk device init|add|remove|list Share one vault across Mac, Windows & Linux via Keychain join codes",
     "  vk verify                     Verify all encrypted envelopes & AAD bindings",
     "  vk run <scope:env> -- <cmd>   Inject requested keys (--keys K1,K2) into child",
+    "  vk run <scope:env> --proxy -- <cmd>  Child gets stand-ins; a localhost proxy swaps values only to each key's egress hosts",
   ];
   console.log(lines.join("\n"));
 }
@@ -227,7 +187,7 @@ async function main() {
     if (!res.ok) process.exitCode = 1;
     return;
   }
-  if (cmd === "run") return cmdRun(pos, opts, passthrough);
+  if (cmd === "run") return cmdRun({ pos, opts, passthrough, storeDir, resolveIdentity });
   if (cmd === "audit") {
     const a = auditStore({ storeDir, env: opts.env || "prod", identity: resolveIdentity(storeDir, opts.identity) });
     console.log(opts.json ? JSON.stringify(a, null, 2) : renderAudit(a, Boolean(opts.all)));

@@ -5,7 +5,7 @@ import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readSync, s
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
 
-export type Serve = { at: string; keys: string[]; scope: string; program: string; where: string; caller: string };
+export type Serve = { at: string; keys: string[]; scope: string; program: string; where: string; caller: string; via?: "proxy" };
 export type LastServe = { at: string; scope: string; program: string; where: string; caller: string; count30d: number };
 
 const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -22,7 +22,7 @@ export function usesPath(platform = process.platform, env = process.env): string
 
 /** Append one serve. Never throws: a log that cannot be written never stops the command it describes. */
 export function recordServe(
-  s: { keys: string[]; scope?: string; program?: string; where?: string; caller?: string },
+  s: { keys: string[]; scope?: string; program?: string; where?: string; caller?: string; via?: "proxy" },
   path = usesPath(),
 ): void {
   try {
@@ -36,6 +36,7 @@ export function recordServe(
       program: basename(String(s.program || "")),
       where: s.where || "",
       caller: s.caller || "",
+      ...(s.via ? { via: s.via } : {}),
     };
     appendFileSync(path, `${JSON.stringify(line)}\n`, { mode: 0o600 });
   } catch {
@@ -75,7 +76,7 @@ export function servedFrom(serveScope: string, definedIn: string): boolean {
 }
 
 /** Record one serve per defining scope: `from` maps each served key name to the scope that defines it. */
-export function recordServes(from: Map<string, string>, s: { program?: string; where?: string; caller?: string }, path = usesPath()): void {
+export function recordServes(from: Map<string, string>, s: { program?: string; where?: string; caller?: string; via?: "proxy" }, path = usesPath()): void {
   const groups = new Map<string, string[]>();
   for (const [name, scope] of from) groups.set(scope, [...(groups.get(scope) || []), name]);
   for (const [scope, keys] of groups) recordServe({ ...s, keys, scope }, path);

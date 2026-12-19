@@ -1,6 +1,7 @@
 # How the vault works
 
-> **Status: LIVE** - 2026-12-16. The architecture of `@drm3/vault` (`vk`) 0.12 on one page: what holds a
+> **Status: LIVE** - 2026-12-18 (0.14.0: the egress proxy, `vk run --proxy`, in sections 6, 7 and 8). 2026-12-16.
+> The architecture of `@drm3/vault` (`vk`) 0.14 on one page: what holds a
 > secret, the store, the envelope, scopes, who is given a key, each flow, and where the trust ends. Byte-level
 > detail is in [`envelope-and-scopes.md`](envelope-and-scopes.md); each threat with its control and its test is in
 > [`threat-model.md`](threat-model.md). The diagrams are SVG files in [`img/`](img/) and Mermaid blocks in this page.
@@ -31,7 +32,10 @@ flowchart TB
     DEV["cli-device.ts<br/>device init, add, remove"]
     WAL["cli-wallet.ts<br/>wallet new"]
     UIS["ui-server.ts<br/>vk ui on 127.0.0.1"]
+    RUN["cli-run.ts<br/>vk run"]
   end
+
+  PRX["egress-proxy.ts, proxy-ca.ts, egress.ts<br/>vk run --proxy on 127.0.0.1"]
 
   subgraph Core["Core: no I/O beyond the store"]
     direction LR
@@ -51,11 +55,16 @@ flowchart TB
   CLI --> Machine
   Commands --> Core
   Commands --> CF
+  RUN --> PRX
 ```
 
 | Module | Job |
 |---|---|
-| `bin/vk-cli.ts` | The `vk` command: parses arguments, finds the store (`--store`, then `$VK_STORE`, then `.`) and the identity, runs `init`, `set`, `describe`, `run`, `ui`, `verify`, `audit`, and hands the rest to the handlers. |
+| `bin/vk-cli.ts` | The `vk` command: parses arguments, finds the store (`--store`, then `$VK_STORE`, then `.`) and the identity, runs `init`, `set`, `describe`, `ui`, `verify`, `audit`, and hands the rest to the handlers. |
+| `lib/cli-run.ts` | `vk run`: resolves the requested keys under the caller's policy and starts the command. With `--proxy`, or in an agent session for a key with an egress list, it starts the egress proxy and gives the command phantoms in place of values. |
+| `lib/egress.ts` | Egress lists (`host`, `host:port`, `*.host`), phantoms, and the swap of a phantom for its value in a request to a host on that key's list. |
+| `lib/egress-proxy.ts` | The egress proxy on `127.0.0.1`: opens a CONNECT to a listed host with the run's CA, swaps, and sends the request on over TLS checked against Node's bundled roots; tunnels or refuses everything else. |
+| `lib/proxy-ca.ts`, `lib/der.ts` | The run's certificate authority, made in memory and limited by X.509 name constraints to the run's hosts, and the DER encoder that writes its certificates. |
 | `lib/crypto.ts` | The envelope: X25519, HKDF-SHA256, AES-256-GCM; identities (`vkpub1_`, `vksec1_`); value fingerprints. |
 | `lib/store.ts` | Reads and writes `vault.json`, scope files and envelopes; picks the recipients each scope is sealed to; writes the public `schema.json`. |
 | `lib/resolve.ts` | Walks a scope's chain, merges inherited keys, and applies `caller` and `tier` from the opened envelope; `vk verify`. |
@@ -155,6 +164,12 @@ flowchart TD
 A withheld key stops the command (`policy_withheld: NAME`); `vk` never starts it with a key missing. `--caller ci`
 outside an agent session is served like a human run, without the Touch ID step.
 
+A key may carry an **egress list**: the hosts its value may be sent to. In an agent session, `vk run` serves every
+key that has one as a **phantom** through the egress proxy (section 7), whether or not the agent asks for `--proxy`;
+the agent's command never holds that value. A key with no egress list is served to an agent as before. A person opts
+in with `vk run --proxy`, and then every requested key must have an egress list or the run stops
+(`proxy_key_without_egress`). The list is read from the opened envelope, like `caller` and `tier`.
+
 ## 7. The flows
 
 ### Run a command with keys
@@ -182,6 +197,50 @@ sequenceDiagram
   vk->>Cmd: start it with A and B as environment variables
   Note over vk,Cmd: no value is written to disk
 ```
+
+### Run a command through the egress proxy
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant vk as vk run --proxy
+  participant P as Egress proxy on 127.0.0.1
+  participant Cmd as Your command
+  participant API as A host on the key's egress list
+  participant X as Any other host
+  vk->>vk: open the envelopes, apply caller and tier, read each key's egress list
+  vk->>vk: make a CA in memory, named only for the listed hosts, and one phantom per key
+  vk->>P: listen on a free port
+  vk->>Cmd: start it with phantoms, HTTPS_PROXY and the CA in its trust variables
+  Cmd->>P: CONNECT the listed host, then a request with the phantom
+  P->>P: check the Host header and SNI against the tunnel, swap the phantom for the value
+  P->>API: the request with the value, over TLS checked against Node's bundled roots
+  API-->>P: the answer
+  P-->>Cmd: the answer, with any header that repeats the value given the phantom back
+  Cmd->>P: the same phantom to another host
+  P-->>Cmd: 403, nothing sent
+  Cmd->>X: (CONNECT to an unlisted host) a blind tunnel: the phantom arrives as a phantom
+  Note over vk,P: the command exits; the proxy closes and the CA files are deleted
+```
+
+- **A phantom** is `vkph_` and 256 random bits, made for one key in one run. It opens nothing outside that run's
+  proxy, so a phantom that leaks through the command's output, logs, crash report or a dependency is worth nothing.
+- **The swap** happens in the request target, in any header, and inside `Authorization: Basic` credentials, and only
+  when the tunnel's host and port are on that key's list (an entry without a port means 443). A request that carries
+  the phantom of a key whose list does not name the host is refused whole (403); a request whose `Host` header or
+  TLS server name differs from the tunnel is refused (421), so a shared front end cannot route the value elsewhere.
+- **The value leaves only over TLS** that `vk` checks against Node's bundled roots. The proxy does not read the
+  trust or proxy settings of its own environment, so a CA planted in `NODE_EXTRA_CA_CERTS` does not make it send a
+  value to an impostor. A plain-HTTP request that carries a phantom is refused, to any host.
+- **The run's CA** is a P-256 key that exists only in `vk`'s memory. Its certificate carries critical name
+  constraints that permit the run's hosts and exclude every IP address, so a copy of it vouches for no other site.
+  The command finds it through `NODE_EXTRA_CA_CERTS`, `SSL_CERT_FILE`, `CURL_CA_BUNDLE` and `REQUESTS_CA_BUNDLE`
+  (each set to the roots the command already trusted plus the run's CA) and `VK_PROXY_CA` (the CA alone). `vk` sets
+  `HTTPS_PROXY`, `HTTP_PROXY`, `ALL_PROXY` and their lower-case forms, sets `NODE_USE_ENV_PROXY=1`, and removes
+  `NO_PROXY`.
+- **A client that ignores the proxy variables** sends the phantom straight to the host, which refuses it. Tested
+  through the proxy: curl, Python's `urllib`, Node's `fetch`. Node 24.1's `https` module goes direct.
+- WebSocket upgrades are refused (501). A key used in a request body is not swapped: the host receives the phantom.
 
 ### Open the Inspector
 
@@ -311,7 +370,8 @@ drifted key as a gap.
 | Who | Sees names and policy | Sees values |
 |---|---|---|
 | The git remote, or anyone with a copy of the store | yes: `vault.json`, `schema.json` | no |
-| An agent's process that uses `vk` | yes: `vk describe` | only `agent-ok` keys below `spend`, through `vk run` |
+| An agent's process that uses `vk` | yes: `vk describe` | only `agent-ok` keys below `spend`, through `vk run`; a key with an egress list only as a phantom |
+| A command started by `vk run --proxy` | the key names it was given | none; the proxy sends each value to the hosts on its list |
 | You, at a Terminal | yes | yes, after Touch ID or PAM for `vk ui` and for `spend` keys |
 | A Cloudflare Worker | its own secret names | its own secrets; a harvest answers ciphertext |
 | A holder of the recovery identity | yes | every envelope |
@@ -324,6 +384,9 @@ What the design does not stop:
   reads the Keychain itself.
 - **The recovery identity starts local until exported offline.** `vk init --keychain` puts it in `<service>/recovery`; run `vk recovery export` (human-only, biometric-gated) to print it once for paper or an encrypted offline drive and remove it from the local Keychain. Without `--keychain`, `vk init` writes `recovery.key` (mode `0600`) beside `owner.key` so you can move it offline immediately. A second machine added with `vk device` also survives single-laptop loss.
 - **A value handed to a command is that command's.** It can print it, log it or send it on. `vk` records which keys
-  it served and to which program, nothing more.
+  it served and to which program, nothing more. The egress proxy keeps the value out of the command, not the
+  command away from the listed host: a command holding a phantom can make any request to that host with the value
+  through the proxy while the run lasts, and a listed host that echoes a credential in a response body hands it back.
+  The proxy also stops nothing that reads the Keychain directly (the first point above).
 - **Git history keeps older files.** A key removed from a scope, or a Mac removed from the recipients, still opens
   the older copies in history; rotate the value.
